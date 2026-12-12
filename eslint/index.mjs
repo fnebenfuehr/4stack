@@ -6,6 +6,22 @@ import { noComments } from "./no-comments.mjs";
 const TEST_FILES = ["**/*.test.*", "**/*.spec.*"];
 const TYPESCRIPT_FILES = ["**/*.{ts,tsx,mts,cts}"];
 
+export const absoluteImportsOnly = {
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            regex: String.raw`^\.\.?(/|$)`,
+            message: "Import through the project's alias (for example @/), not a relative path.",
+          },
+        ],
+      },
+    ],
+  },
+};
+
 export default [
   { ignores: ["dist/**", "build/**", "coverage/**"] },
 
