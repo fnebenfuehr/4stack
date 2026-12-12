@@ -6,6 +6,29 @@ import { noComments } from "./no-comments.mjs";
 const TEST_FILES = ["**/*.test.*", "**/*.spec.*"];
 const TYPESCRIPT_FILES = ["**/*.{ts,tsx,mts,cts}"];
 
+export const nameAllowList = {
+  props: true,
+  Props: true,
+  ctx: true,
+  args: true,
+  Args: true,
+  ref: true,
+  Ref: true,
+  refs: true,
+  Refs: true,
+  env: true,
+  Env: true,
+  prev: true,
+  params: true,
+  Params: true,
+  param: true,
+  Param: true,
+  obj: true,
+  fn: true,
+  i: true,
+  utils: true,
+};
+
 export const absoluteImportsOnly = {
   rules: {
     "no-restricted-imports": [
@@ -48,33 +71,7 @@ export default [
   unicorn.configs.recommended,
   {
     rules: {
-      "unicorn/name-replacements": [
-        "error",
-        {
-          allowList: {
-            props: true,
-            Props: true,
-            ctx: true,
-            args: true,
-            Args: true,
-            ref: true,
-            Ref: true,
-            refs: true,
-            Refs: true,
-            env: true,
-            Env: true,
-            prev: true,
-            params: true,
-            Params: true,
-            param: true,
-            Param: true,
-            obj: true,
-            fn: true,
-            i: true,
-            utils: true,
-          },
-        },
-      ],
+      "unicorn/name-replacements": ["error", { allowList: nameAllowList }],
       "unicorn/no-array-reduce": "off",
       "unicorn/text-encoding-identifier-case": ["error", { withDash: true }],
       // why: conflicts with Prettier on multi-line JSX ternaries
