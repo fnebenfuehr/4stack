@@ -43,6 +43,16 @@ test("a comment is reported, a why-note is not", async () => {
   assert.deepEqual(await ruleIds("// why: the API counts from one\nexport const total = 1;\n"), []);
 });
 
+test("source in a folder named build is linted", async () => {
+  const code = "// adds one\nexport const total = 1;\n";
+  assert.deepEqual(await ruleIds(code, "build/sample.ts"), ["local/no-comments"]);
+});
+
+test("a conversion the types make needless is reported", async () => {
+  const code = "export const label = (source: { label: string }) => String(source.label);\n";
+  assert.deepEqual(await ruleIds(code), ["unicorn/no-useless-coercion"]);
+});
+
 test("file names are kebab-case", async () => {
   assert.deepEqual(await ruleIds("export const total = 1;\n", "someFile.ts"), [
     "unicorn/filename-case",

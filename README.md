@@ -10,17 +10,22 @@ Rule of thumb: anything that can be checked becomes a lint rule or CI check, not
 
 ## Use in a project
 
-Add it as a git dependency, pinned to a tag:
+Add it as a git dependency, pinned to a commit or a tag:
 
 ```json
 "devDependencies": {
-  "4stack": "github:fnebenfuehr/4stack#v0.1.0",
-  "eslint": "^10.0.0",
+  "4stack": "git+ssh://git@github.com/fnebenfuehr/4stack.git#<commit or tag>",
+  "eslint": "^10.4.0",
   "typescript": "^6.0.0"
 }
 ```
 
-The repo is private: every place that installs (CI, the hosting build) needs read access to it.
+Needs Node 22.13+ or 24+, ESLint 10.4+ and TypeScript 5.4 to 6.0.
+
+While the repo is private:
+
+- The `git+ssh` form installs on a machine whose SSH key can read the repo. The `github:fnebenfuehr/4stack#…` shorthand does not: it fetches a tarball without credentials and gets a 404.
+- CI and the hosting build (GitHub Actions, Vercel) have no such key. Each needs its own read credential for this repo, for example a deploy key, before a project that depends on it can install there.
 
 ### ESLint
 
@@ -36,14 +41,29 @@ export default [
 ];
 ```
 
+The preset ignores only `dist/`, `build/` and `coverage/` at the project root. Anything else that should not be linted (generated code, output folders inside packages) is the project's to ignore.
+
 What the preset sets:
 
 - `@eslint/js` recommended, `typescript-eslint` strict, `eslint-plugin-unicorn` recommended (they come with this package).
-- Type-aware on TypeScript files: `no-floating-promises`, `no-misused-promises`. Every linted `.ts`/`.tsx` file must be covered by a `tsconfig.json`.
+- Type-aware on TypeScript files: `no-floating-promises`, `no-misused-promises`. With type information on, unicorn rules that use it report more too, for example `unicorn/no-useless-coercion` on `String(value)` where the value is already a string. That is adopted, not suppressed.
 - `max-lines`: 300 per file, blank lines and comments not counted, tests exempt.
 - `local/no-comments`: no comments except a one-line `// why: ...`, `TODO:`/`FIXME:` and tool directives.
 - File names in kebab-case, early returns (`unicorn/prefer-early-return`).
 - Off on purpose: a boolean name prefix and `await` over `.then` are review points, not lint.
+
+Type-aware linting needs every linted `.ts`/`.tsx` file to be covered by a `tsconfig.json`; a file outside one fails with a parser error. Add it to a tsconfig, or lint it without type information:
+
+```js
+{
+  files: ["tools/**/*.ts"],
+  languageOptions: { parserOptions: { projectService: false } },
+  rules: {
+    "@typescript-eslint/no-floating-promises": "off",
+    "@typescript-eslint/no-misused-promises": "off",
+  },
+}
+```
 
 A file that is over 300 lines when a project adopts the preset gets pinned in the project, so it can shrink but not grow:
 

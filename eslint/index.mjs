@@ -7,16 +7,7 @@ const TEST_FILES = ["**/*.test.*", "**/*.spec.*"];
 const TYPESCRIPT_FILES = ["**/*.{ts,tsx,mts,cts}"];
 
 export default [
-  {
-    ignores: [
-      "**/node_modules/**",
-      "**/dist/**",
-      "**/build/**",
-      "**/coverage/**",
-      "**/*.generated.*",
-      "**/_generated/**",
-    ],
-  },
+  { ignores: ["dist/**", "build/**", "coverage/**"] },
 
   js.configs.recommended,
   ...tseslint.configs.strict,
@@ -64,7 +55,6 @@ export default [
             obj: true,
             fn: true,
             i: true,
-            Doc: true,
             utils: true,
           },
         },
