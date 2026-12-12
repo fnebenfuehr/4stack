@@ -14,7 +14,7 @@ Add it as a git dependency, pinned to a commit or a tag:
 
 ```json
 "devDependencies": {
-  "4stack": "git+ssh://git@github.com/fnebenfuehr/4stack.git#<commit or tag>",
+  "4stack": "github:fnebenfuehr/4stack#<commit or tag>",
   "eslint": "^10.4.0",
   "typescript": "^6.0.0"
 }
@@ -22,10 +22,7 @@ Add it as a git dependency, pinned to a commit or a tag:
 
 Needs Node 22.13+ or 24+, ESLint 10.4+ and TypeScript 5.4 to 6.0.
 
-While the repo is private:
-
-- The `git+ssh` form installs on a machine whose SSH key can read the repo. The `github:fnebenfuehr/4stack#…` shorthand does not: it fetches a tarball without credentials and gets a 404.
-- CI and the hosting build (GitHub Actions, Vercel) have no such key, so a project that depends on 4stack cannot install there until each has a read credential for this repo. The options: a read-only deploy key that the job loads before `bun install`, or a read-only access token with git told to use it for this repo's URL. The credential lives in the CI's and the host's secret store, never in the project. Making the repo public removes the need. None of these is set up or tested yet.
+The repo is public, so this installs without credentials, in CI and on the hosting build too.
 
 ### ESLint
 
