@@ -43,7 +43,7 @@ The preset ignores only `dist/`, `build/` and `coverage/` at the project root. A
 What the preset sets:
 
 - `@eslint/js` recommended, `typescript-eslint` strict, `eslint-plugin-unicorn` recommended (they come with this package).
-- Type-aware on TypeScript files: `no-floating-promises`, `no-misused-promises`. With type information on, unicorn rules that use it report more too, for example `unicorn/no-useless-coercion` on `String(value)` where the value is already a string. That is adopted, not suppressed.
+- Type-aware on TypeScript files: `no-floating-promises`, `no-misused-promises`. An async function may be passed as a JSX event handler (`checksVoidReturn.attributes` is off), and test files are exempt from both rules. With type information on, unicorn rules that use it report more too, for example `unicorn/no-useless-coercion` on `String(value)` where the value is already a string. That is adopted, not suppressed.
 - `max-lines`: 300 per file, blank lines and comments not counted, tests exempt.
 - `local/no-comments`: no comments except a one-line `// why: ...` (lowercase), `TODO:`/`FIXME:` and tool directives.
 - File names in kebab-case, early returns (`unicorn/prefer-early-return`).

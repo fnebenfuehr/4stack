@@ -34,7 +34,7 @@ judgment.
 | Small duplication is fine, abstract on third repetition | Review |
 | Only trivial inline numbers, including an explicit percentage exception | Existing `@typescript-eslint/no-magic-numbers`, configure allowed literals and practical syntactic exceptions. Review grouping, locality and public visibility. |
 | Prefer async/await to then chains | Review |
-| Handle promises and use async callbacks in compatible positions | Existing type-aware `@typescript-eslint/no-floating-promises` and `@typescript-eslint/no-misused-promises` |
+| Handle promises and use async callbacks in compatible positions | Existing type-aware `@typescript-eslint/no-floating-promises` and `@typescript-eslint/no-misused-promises`; async JSX event handlers allowed, test files exempt |
 | Parallelize independent tasks, limit concurrency, propagate cancellation | Review |
 | Immutable updates, contained local mutation, explicit state flow | Review. Typed readonly parameters cover some accidental mutation. |
 | Enumerable styling uses data attributes and Tailwind variants | Custom for obvious inline conditional class strings. Review the correct selector and dynamic style exceptions. |
