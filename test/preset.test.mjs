@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { ESLint } from "eslint";
-import { absoluteImportsOnly } from "../eslint/index.mjs";
+import { absoluteImportsOnly, nameAllowList } from "../eslint/index.mjs";
 
 const fixture = path.join(import.meta.dirname, "fixture");
 const eslint = new ESLint({ cwd: fixture });
@@ -105,4 +105,20 @@ test("absolute imports only: a test file is not exempt", async () => {
 test("relative imports pass where a project has not applied the rule", async () => {
   const code = 'import { total } from "./total";\nexport const sum = total + 1;\n';
   assert.deepEqual(await ruleIds(code), []);
+});
+
+test("a project adds a short name to the allowed ones without losing the preset's", async () => {
+  const withProjectName = new ESLint({
+    cwd: fixture,
+    overrideConfig: [
+      {
+        rules: {
+          "unicorn/name-replacements": ["error", { allowList: { ...nameAllowList, Doc: true } }],
+        },
+      },
+    ],
+  });
+  const code = "export type Doc = { props: number };\nexport const args = 1;\n";
+  assert.deepEqual(await ruleIds(code), ["unicorn/name-replacements"]);
+  assert.deepEqual(await ruleIds(code, "sample.ts", withProjectName), []);
 });

@@ -67,6 +67,23 @@ It reports every `./` and `../` path in imports and re-exports. There are no exc
 - It does not see dynamic `import()`.
 - It is ESLint's `no-restricted-imports`. A project that sets that rule itself for the same files replaces this one, so it has to repeat the pattern there.
 
+#### Short names a project allows
+
+The preset allows a list of common short names (`props`, `ctx`, `args`, `ref`, …) that unicorn would otherwise want spelled out. Rule options replace, they do not merge, so a project that allows one more spreads the preset's list:
+
+```js
+import preset, { nameAllowList } from "4stack/eslint";
+
+export default [
+  ...preset,
+  {
+    rules: {
+      "unicorn/name-replacements": ["error", { allowList: { ...nameAllowList, Doc: true } }],
+    },
+  },
+];
+```
+
 Type-aware linting needs every linted `.ts`/`.tsx` file to be covered by a `tsconfig.json`; a file outside one fails with a parser error. Add it to a tsconfig, or lint it without type information:
 
 ```js
