@@ -1,5 +1,5 @@
 const TODO = /^(TODO|FIXME)(\(#\d+\))?: \S/;
-const WHY = /^why: \S/i;
+const WHY = /^why: \S/;
 const ISSUE_REFERENCE = /#\d+/;
 
 const DIRECTIVES = [

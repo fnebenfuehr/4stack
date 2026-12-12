@@ -17,6 +17,8 @@ const eslint = new ESLint({
 
 const CASES = [
   ["// why: a reason", 0],
+  ["// WHY: a reason", 1],
+  ["// Why: a reason", 1],
   ["// why:", 1],
   ["// why: see #123", 1],
   ["/* why: this reason\n * keeps going */", 1],
