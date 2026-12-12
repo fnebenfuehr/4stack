@@ -82,9 +82,9 @@ export default [
       "unicorn/consistent-boolean-name": "off",
       "unicorn/prefer-await": "off",
       "unicorn/filename-case": ["error", { cases: { kebabCase: true } }],
-      // TODO: unicorn 64–79 added these to `recommended`. Practice turned them off at the
-      //   upgrade without judging them (no-non-function-verb-prefix only reports once
-      //   type information is on); adopt or drop each one deliberately.
+      // TODO: unicorn 64–79 added these to `recommended` and they are not judged yet
+      //   (no-non-function-verb-prefix only reports once type information is on);
+      //   adopt or drop each one deliberately.
       "unicorn/consistent-conditional-object-spread": "off",
       "unicorn/max-nested-calls": "off",
       "unicorn/new-for-builtins": "off",
