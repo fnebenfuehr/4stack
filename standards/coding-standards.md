@@ -5,18 +5,18 @@ Agents and humans must follow this document. If unclear, prefer clarity over cle
 ## Naming and structure
 
 - Name by intent and domain, not implementation. Use verb–noun function names and avoid abbreviations that obscure intent.
-- Files export one main thing. Keep modules focused on one capability or domain slice. Minimize the public surface and hide internals.
+- Files export one main thing. Name the file for that export in kebab-case (e.g. `fetch-user.ts` for `fetchUser`). Keep modules focused on one capability or domain slice. Minimize the public surface and hide internals.
 - Single responsibility. When an options object is warranted, choose clear defaults. Split functions when it makes the operation clearer.
 - Pure by default. Isolate I/O at boundaries.
 
 ## Comments
 
 - Code is the source of truth, not comments. Make intent clear through names and structure.
-- Even when a comment passes the lint check, keep it only for a non-obvious why the code cannot show, such as a platform workaround or a counter-intuitive constraint. When in doubt, leave it out.
+- Say it with a name, a type or a test. Keep only a reason the code cannot show, as one short `// why: ...` line without issue numbers.
 
 ## Types and errors
 
-- Model data precisely with unions and discriminated unions. Represent nullability explicitly and avoid ambiguous null and undefined.
+- Use `isX` / `hasX` for type guards. Prefer discriminated unions over multiple booleans that represent one state. Model data precisely. Represent nullability explicitly and avoid ambiguous null and undefined.
 - Mark stable structures readonly where possible. Make necessary local mutation obvious and contained. Avoid hidden shared state and pass data explicitly.
 - No silent catches. Throw with clear context, including identifiers and domain info, or return Result-like unions for recoverable flows.
 - Wrap third-party I/O and normalize errors at module boundaries.
@@ -27,6 +27,7 @@ Agents and humans must follow this document. If unclear, prefer clarity over cle
 - Build a Map for hot-path keyed lookups or deduplication.
 - Guard invalid inputs. Accept small duplication and abstract on the third repetition.
 - Group related constants near usage. Export only when part of the public API.
+- Prefer async/await over `.then` chains.
 - Run independent tasks in parallel with Promise.all and limit concurrency when needed.
 - Thread AbortSignal in options for cancelable I/O and pass it downstream.
 
