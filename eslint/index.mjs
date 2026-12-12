@@ -62,19 +62,16 @@ export default [
   {
     files: TYPESCRIPT_FILES,
     languageOptions: { parserOptions: { projectService: true } },
+  },
+  {
+    files: TYPESCRIPT_FILES,
+    ignores: TEST_FILES,
     rules: {
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-misused-promises": [
         "error",
         { checksVoidReturn: { attributes: false } },
       ],
-    },
-  },
-  {
-    files: TEST_FILES,
-    rules: {
-      "@typescript-eslint/no-floating-promises": "off",
-      "@typescript-eslint/no-misused-promises": "off",
     },
   },
 
