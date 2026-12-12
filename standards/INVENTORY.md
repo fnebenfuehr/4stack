@@ -1,45 +1,45 @@
 # Coding standards inventory
 
-Every standard and how it is checked: a preset rule, the compiler, or review.
-A rule enforces the stated mechanical subset only; review covers the remaining
-judgment.
+This inventory records review guidance, compiler settings, and lint rules. A rule
+named as a candidate is available but earns no enforcement credit until enabled.
+See [Not linted yet](coding-standards.md#not-linted-yet) for pending standards.
 
 | Standard | How it is checked |
 | --- | --- |
 | Clarity over cleverness, domain intent and conflict rationale | Review |
 | Verb–noun function names, avoid generic names | Custom for a short banned-name list. Review intent and verb–noun fit. |
 | Boolean names and state modeling | Review. Use `isX` / `hasX` for type guards and prefer discriminated unions over multiple booleans. |
-| Plural collections, keyed-map suffixes | Custom for narrow typed declarations. Review domain and naming exceptions. |
+| Plural collections, keyed-map suffixes | Custom candidate for narrow typed declarations. Review domain and naming exceptions. |
 | Kebab-case filenames (e.g. `fetch-user.ts`), named for the main export | Existing `unicorn/filename-case` for casing. Custom for export/name pairing. Review what counts as main. |
 | Avoid abbreviations | Existing `unicorn/name-replacements` for known names. Review domain literacy. |
 | Single responsibility | Review |
-| Functions at most 60–80 lines | Existing `max-lines-per-function`. Choose an exact limit. |
-| At most three parameters | Existing `max-params`. Review options shape and defaults. |
-| Avoid boolean parameters | Custom for declared boolean parameters. Review alternatives. |
-| Early returns and shallow nesting | Existing `unicorn/prefer-early-return` and `max-depth`. Review guard placement. |
+| Functions at most 60–80 lines | Pending. ESLint `max-lines-per-function` is a candidate once an exact limit is chosen. |
+| At most three parameters | Pending. ESLint `max-params` is a candidate. Review options shape and defaults. |
+| Avoid boolean parameters | Pending. A custom rule could check declared boolean parameters. |
+| Early returns and shallow nesting | `unicorn/prefer-early-return` enabled. `max-depth` is a candidate for the nesting limit. |
 | Pure by default, I/O at boundaries | Review. Existing `boundaries/dependencies` can protect declared import boundaries. |
 | Only non-obvious why comments, omit when in doubt | Custom `local/no-comments`. Review whether a one-line `// why: ...` comment is necessary and accurate. |
 | Issue/PR refs only in TODO/FIXME exceptions | Custom `local/no-comments` bars issue numbers in why comments and permits standalone TODO/FIXME comments. |
 | Strict TypeScript; avoid implicit any | Compiler `strict` and existing `@typescript-eslint/no-explicit-any` for explicit any |
 | Precise unions and explicit nullability | Compiler `strictNullChecks` via `strict`. Review model precision and whether null and undefined carry clear meanings. |
-| Prefer unions over enums in app code | Existing `no-restricted-syntax` with `TSEnumDeclaration`. Review union versus const-object choices. |
-| Readonly inputs and stable structures | Existing typed `@typescript-eslint/prefer-readonly-parameter-types`. Review stable data outside parameters and necessary mutability. |
-| Type-only imports and explicit public type re-exports | Existing `@typescript-eslint/consistent-type-imports` and `@typescript-eslint/consistent-type-exports`. Review the intended public entry point. |
+| Prefer unions over enums in app code | Pending. `no-restricted-syntax` with `TSEnumDeclaration` is a candidate. |
+| Readonly inputs and stable structures | Pending. Typed `@typescript-eslint/prefer-readonly-parameter-types` is a candidate for inputs. Review stable structures and necessary mutability. |
+| Type-only imports and explicit public type re-exports | Pending. `@typescript-eslint/consistent-type-imports` and `@typescript-eslint/consistent-type-exports` are candidates. Review the intended public entry point. |
 | No silent catches | Existing `no-empty` catches empty uncommented catches. Review catches that suppress errors with a comment, logging or a fallback. |
 | Contextual throws, Result unions for recoverable flows, normalize I/O errors | Review |
 | Focused modules, small public surface, index entry points, hide internals | Review. Existing restricted imports or boundaries can enforce paths once a project declares them. |
-| Named exports; avoid default exports in libraries | Existing `no-restricted-syntax` with `ExportDefaultDeclaration`, scoped to libraries |
+| Named exports; avoid default exports in libraries | Pending. `no-restricted-syntax` with `ExportDefaultDeclaration` is a candidate for libraries. The preset's Unicorn rules govern the form of default exports. |
 | Prefer array methods for simple transforms, reduce only for accumulation, Map in hot paths | Review. Unicorn's blanket `no-array-reduce` cannot distinguish legitimate accumulation. |
-| Guard invalid inputs, avoid negative conditionals | Review input guards. Existing `no-negated-condition` covers negated two-branch shapes. |
+| Guard invalid inputs, avoid negative conditionals | Review input guards. Enabled Unicorn rules cover some negative conditionals, comparisons and array predicates. |
 | Small duplication is fine, abstract on third repetition | Review |
-| Only trivial inline numbers, including an explicit percentage exception | Existing `@typescript-eslint/no-magic-numbers`, configure allowed literals and practical syntactic exceptions. Review grouping, locality and public visibility. |
+| Only trivial inline numbers, including an explicit percentage exception | Pending. `@typescript-eslint/no-magic-numbers` is a candidate once exceptions are configured. |
 | Prefer async/await to then chains | Review |
 | Handle promises and use async callbacks in compatible positions | Existing type-aware `@typescript-eslint/no-floating-promises` and `@typescript-eslint/no-misused-promises` |
 | Parallelize independent tasks, limit concurrency, propagate cancellation | Review |
-| Immutable updates, contained local mutation, explicit state flow | Review. Typed readonly parameters cover some accidental mutation. |
-| Enumerable styling uses data attributes and Tailwind variants | Custom for obvious inline conditional class strings. Review the correct selector and dynamic style exceptions. |
-| Define variants with cva, avoid class-string resolver functions | Custom for recognizable class helpers and ternary chains. Review when cva is warranted and one-off exceptions. |
-| Hoist logic from JSX props, keep direct handlers and single-call arrows | Custom JSX expression check with explicit exceptions |
+| Immutable updates, contained local mutation, explicit state flow | Review. No general preset rule for immutable updates. |
+| Enumerable styling uses data attributes and Tailwind variants | Pending. A custom check could catch obvious conditional class strings. |
+| Define variants with cva, avoid class-string resolver functions | Pending. A custom check could catch recognizable class helpers and ternary chains. |
+| Hoist logic from JSX props, keep direct handlers and single-call arrows | Pending. A custom JSX expression check could allow direct handlers and single-call arrows. |
 | Behavior-focused tests, representative fixtures, edge cases before refactors | Review |
 | Measure before optimizing, prefer clarity | Review |
 | TypeScript baseline | Compiler checks. Adopt Pocock’s base and `noImplicitOverride` now. Roll out `noUncheckedIndexedAccess` via cleanup PRs per project. Leave out `exactOptionalPropertyTypes`. |
