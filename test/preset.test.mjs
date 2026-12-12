@@ -34,6 +34,21 @@ test("an async function where a sync one is expected is reported", async () => {
   assert.deepEqual(await ruleIds(code), ["@typescript-eslint/no-misused-promises"]);
 });
 
+test("an async function as a JSX event handler passes", async () => {
+  const code = "async function save() {}\nexport const button = <button onClick={save} />;\n";
+  assert.deepEqual(await ruleIds(code, "view.tsx"), []);
+});
+
+test("the promise rules do not apply to test files", async () => {
+  const code = "async function load() {}\nexport function start() {\n  load();\n}\n";
+  assert.deepEqual(await ruleIds(code, "sample.test.ts"), []);
+});
+
+test("the preset does not make ESLint lint non-JavaScript test files", async () => {
+  const config = await eslint.calculateConfigForFile(path.join(fixture, "src", "sample.test.css"));
+  assert.equal(config, undefined);
+});
+
 test("a file over 300 lines is reported, a test file is not", async () => {
   const code = Array.from(
     { length: 301 },

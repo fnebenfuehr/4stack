@@ -34,7 +34,7 @@ See [Not linted yet](coding-standards.md#not-linted-yet) for pending standards.
 | Small duplication is fine, abstract on third repetition | Review |
 | Only trivial inline numbers, including an explicit percentage exception | Pending. `@typescript-eslint/no-magic-numbers` is a candidate once exceptions are configured. |
 | Prefer async/await to then chains | Review |
-| Handle promises and use async callbacks in compatible positions | Existing type-aware `@typescript-eslint/no-floating-promises` and `@typescript-eslint/no-misused-promises` |
+| Handle promises and use async callbacks in compatible positions | Existing type-aware `@typescript-eslint/no-floating-promises` and `@typescript-eslint/no-misused-promises`; async JSX event handlers allowed, test files exempt |
 | Parallelize independent tasks, limit concurrency, propagate cancellation | Review |
 | Immutable updates, contained local mutation, explicit state flow | Review. No general preset rule for immutable updates. |
 | Enumerable styling uses data attributes and Tailwind variants | Pending. A custom check could catch obvious conditional class strings. |
