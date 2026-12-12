@@ -25,7 +25,7 @@ Needs Node 22.13+ or 24+, ESLint 10.4+ and TypeScript 5.4 to 6.0.
 While the repo is private:
 
 - The `git+ssh` form installs on a machine whose SSH key can read the repo. The `github:fnebenfuehr/4stack#…` shorthand does not: it fetches a tarball without credentials and gets a 404.
-- CI and the hosting build (GitHub Actions, Vercel) have no such key. Each needs its own read credential for this repo, for example a deploy key, before a project that depends on it can install there.
+- CI and the hosting build (GitHub Actions, Vercel) have no such key, so a project that depends on 4stack cannot install there until each has a read credential for this repo. The options: a read-only deploy key that the job loads before `bun install`, or a read-only access token with git told to use it for this repo's URL. The credential lives in the CI's and the host's secret store, never in the project. Making the repo public removes the need. None of these is set up or tested yet.
 
 ### ESLint
 
@@ -51,6 +51,21 @@ What the preset sets:
 - `local/no-comments`: no comments except a one-line `// why: ...` (lowercase), `TODO:`/`FIXME:` and tool directives.
 - File names in kebab-case, early returns (`unicorn/prefer-early-return`).
 - Off on purpose: a boolean name prefix and `await` over `.then` are review points, not lint.
+
+#### Absolute imports only
+
+Not part of the default array, because it only makes sense where an import alias exists. A project applies it to the folders that have one:
+
+```js
+import preset, { absoluteImportsOnly } from "4stack/eslint";
+
+export default [...preset, { files: ["src/**/*.{js,ts,tsx}"], ...absoluteImportsOnly }];
+```
+
+It reports every `./` and `../` path in imports and re-exports. There are no exceptions inside the folders it is applied to: tests, CSS and asset imports and same-folder `index` re-exports go through the alias too. Config files stay out by living outside those folders.
+
+- It does not see dynamic `import()`.
+- It is ESLint's `no-restricted-imports`. A project that sets that rule itself for the same files replaces this one, so it has to repeat the pattern there.
 
 Type-aware linting needs every linted `.ts`/`.tsx` file to be covered by a `tsconfig.json`; a file outside one fails with a parser error. Add it to a tsconfig, or lint it without type information:
 

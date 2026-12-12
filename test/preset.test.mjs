@@ -2,12 +2,17 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { ESLint } from "eslint";
+import { absoluteImportsOnly } from "../eslint/index.mjs";
 
 const fixture = path.join(import.meta.dirname, "fixture");
 const eslint = new ESLint({ cwd: fixture });
+const withAbsoluteImports = new ESLint({
+  cwd: fixture,
+  overrideConfig: [{ files: ["src/**"], ...absoluteImportsOnly }],
+});
 
-async function ruleIds(code, fileName = "sample.ts") {
-  const [result] = await eslint.lintText(code, { filePath: path.join(fixture, "src", fileName) });
+async function ruleIds(code, fileName = "sample.ts", linter = eslint) {
+  const [result] = await linter.lintText(code, { filePath: path.join(fixture, "src", fileName) });
   assert.deepEqual(
     result.messages.filter((message) => message.fatal),
     [],
@@ -66,4 +71,38 @@ test("a wrapped function body is reported, a boolean without prefix and .then ar
   const taste =
     "export const open = true;\nexport const next = (job: Promise<number>) => job.then((value) => value + 1);\n";
   assert.deepEqual(await ruleIds(taste), []);
+});
+
+const RELATIVE_IMPORTS = [
+  'import { total } from "./total";\nexport const sum = total + 1;\n',
+  'import { total } from "../total";\nexport const sum = total + 1;\n',
+  'import { total } from "..";\nexport const sum = total + 1;\n',
+  'import "./styles.css";\n',
+  'export * from "./total";\n',
+  'export { total } from "./total";\n',
+];
+
+for (const code of RELATIVE_IMPORTS) {
+  test(`absolute imports only: ${JSON.stringify(code)} is reported`, async () => {
+    const reported = await ruleIds(code, "sample.ts", withAbsoluteImports);
+    assert.deepEqual(reported, ["no-restricted-imports"]);
+  });
+}
+
+test("absolute imports only: an alias, a package and a test file's alias pass", async () => {
+  const code =
+    'import { total } from "@/total";\nimport path from "node:path";\nexport const sum = [total, path];\n';
+  assert.deepEqual(await ruleIds(code, "sample.ts", withAbsoluteImports), []);
+  assert.deepEqual(await ruleIds(code, "sample.test.ts", withAbsoluteImports), []);
+});
+
+test("absolute imports only: a test file is not exempt", async () => {
+  const code = 'import { total } from "./total";\nexport const sum = total + 1;\n';
+  const reported = await ruleIds(code, "sample.test.ts", withAbsoluteImports);
+  assert.deepEqual(reported, ["no-restricted-imports"]);
+});
+
+test("relative imports pass where a project has not applied the rule", async () => {
+  const code = 'import { total } from "./total";\nexport const sum = total + 1;\n';
+  assert.deepEqual(await ruleIds(code), []);
 });
