@@ -1,9 +1,21 @@
 {
   "name": "4stack",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Shared ESLint preset and tsconfig base",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fnebenfuehr/4stack.git"
+  },
+  "homepage": "https://github.com/fnebenfuehr/4stack#readme",
+  "bugs": {
+    "url": "https://github.com/fnebenfuehr/4stack/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public",
+    "provenance": true
+  },
   "exports": {
     "./eslint": "./eslint/index.mjs",
     "./tsconfig/base.json": "./tsconfig/base.json"
@@ -27,7 +39,9 @@
     "typescript": ">=5.4 <6.1"
   },
   "devDependencies": {
+    "conventional-changelog-conventionalcommits": "9.3.1",
     "eslint": "^10.13.0",
+    "semantic-release": "25.0.9",
     "typescript": "6.0.3"
   },
   "engines": {
