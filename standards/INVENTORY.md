@@ -41,7 +41,11 @@ See [Not linted yet](coding-standards.md#not-linted-yet) for pending standards.
 | Immutable updates, contained local mutation, explicit state flow | Review. No general preset rule for immutable updates. |
 | Enumerable styling uses data attributes and Tailwind variants | Pending. A custom check could catch obvious conditional class strings. |
 | Define variants with cva, avoid class-string resolver functions | Pending. A custom check could catch recognizable class helpers and ternary chains. |
-| Hoist logic from JSX props, keep direct handlers and single-call arrows | Pending. A custom JSX expression check could allow direct handlers and single-call arrows. |
+| Named block-bodied JSX handlers | `structure/jsx-arrow-body` |
+| Feature import layers and slice isolation | `boundaries/dependencies` through `featureBoundaries` |
+| Direct source and feature folder names | `structure/allowed-folders` |
+| Hook file location | `structure/hook-location` |
+| One React component per JSX file | `react/no-multi-comp` through `reactStructure` |
 | Behavior-focused tests, representative fixtures, edge cases before refactors | Review |
 | Measure before optimizing, prefer clarity | Review |
 | TypeScript baseline | Compiler checks. Adopt Pocock’s base and `noImplicitOverride` now. Roll out `noUncheckedIndexedAccess` via cleanup PRs per project. Leave out `exactOptionalPropertyTypes`. |

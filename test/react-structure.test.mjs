@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { fixupPluginRules } from "@eslint/compat";
+import { ESLint } from "eslint";
+import boundaries from "eslint-plugin-boundaries";
+import react from "eslint-plugin-react";
+import tseslint from "typescript-eslint";
+import { featureBoundaries, reactStructure } from "../eslint/index.mjs";
+
+const parser = {
+  files: ["**/*.{tsx,ts}"],
+  languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+  plugins: { react: fixupPluginRules(react) },
+};
+
+function linter(cwd, ...config) {
+  return new ESLint({ cwd, overrideConfigFile: true, overrideConfig: [parser, ...config] });
+}
+
+async function ruleIds(eslint, filePath, code = "export const total = 1;") {
+  const [result] = await eslint.lintText(code, { filePath });
+  assert.equal(result.fatalErrorCount, 0);
+  return result.messages.map((message) => message.ruleId);
+}
+
+test("restricts layers and allows same-feature and shared imports", async (context) => {
+  const cwd = mkdtempSync(path.join(os.tmpdir(), "4stack-boundaries-"));
+  context.after(() => rmSync(cwd, { force: true, recursive: true }));
+  symlinkSync(path.resolve(import.meta.dirname, "../node_modules"), path.join(cwd, "node_modules"));
+  for (const file of ["screens/home.ts", "domains/a/item.ts", "domains/a/peer.ts", "domains/b/item.ts", "common/value.ts"]) {
+    const target = path.join(cwd, "app", file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, "export const total = 1;");
+  }
+  writeFileSync(path.join(cwd, "tsconfig.json"), "{}");
+  const eslint = linter(cwd, featureBoundaries(boundaries, {
+    sourceRoot: "app",
+    app: "app/screens/**",
+    feature: "app/domains/*/**",
+    shared: "app/common/**",
+    tsconfig: path.join(cwd, "tsconfig.json"),
+  }));
+  assert.deepEqual(await ruleIds(eslint, "app/domains/a/item.ts",
+    'import "./peer"; import "../../common/value"; import "../b/item";'),
+    ["boundaries/dependencies"]);
+  assert.deepEqual(await ruleIds(eslint, "app/screens/home.ts", 'import "../domains/a/item";'), []);
+  assert.deepEqual(await ruleIds(eslint, "app/common/value.ts", 'import "../domains/a/item";'), [
+    "boundaries/dependencies",
+  ]);
+});
+
+test("checks direct folders and accepts configured additions", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure({
+    additionalFolders: ["model"],
+    additionalRootFolders: ["test"],
+  }));
+  assert.deepEqual(await ruleIds(eslint, "src/misc/value.ts"), ["structure/allowed-folders"]);
+  assert.deepEqual(await ruleIds(eslint, "src/features/run/misc/value.ts"), ["structure/allowed-folders"]);
+  assert.deepEqual(await ruleIds(eslint, "src/features/run/components/clock/value.ts"), []);
+  assert.deepEqual(await ruleIds(eslint, "src/features/run/model/value.ts"), []);
+  assert.deepEqual(await ruleIds(eslint, "src/test/value.ts"), []);
+});
+
+test("requires use-* TypeScript files to live under hooks", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure());
+  assert.deepEqual(await ruleIds(eslint, "src/components/use-scroll.tsx"), ["structure/hook-location"]);
+  assert.deepEqual(await ruleIds(eslint, "src/features/run/hooks/use-scroll.ts"), []);
+  const monorepo = linter(import.meta.dirname, ...reactStructure({ sourceRoot: "packages/hooks/src" }));
+  assert.deepEqual(await ruleIds(monorepo, "packages/hooks/src/components/use-scroll.ts"), [
+    "structure/hook-location",
+  ]);
+  assert.deepEqual(await ruleIds(monorepo, "packages/hooks/src/features/run/hooks/use-scroll.ts"), []);
+});
+
+test("requires a named handler for block-bodied JSX arrows", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure());
+  const file = "src/components/button.tsx";
+  assert.deepEqual(await ruleIds(eslint, file,
+    "export const button = <button onClick={() => { save(); close(); }} />;"), [
+    "structure/jsx-arrow-body",
+  ]);
+  assert.deepEqual(await ruleIds(eslint, file, "export const button = <button onClick={() => save()} />;"), []);
+  assert.deepEqual(await ruleIds(eslint, file,
+    "export const button = <button onClick={(() => { save(); close(); }) as () => void} />;"), [
+    "structure/jsx-arrow-body",
+  ]);
+  assert.deepEqual(await ruleIds(eslint, file,
+    "export const button = <button onClick={delegate(() => { save(); close(); })} />;"), []);
+});
+
+test("reports multiple JSX components outside configurable exemptions", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure({
+    componentIgnores: ["src/components/generated/**"],
+  }));
+  const code = "export function First() { return <div />; } export function Second() { return <div />; }";
+  assert.deepEqual(await ruleIds(eslint, "src/components/multiple.tsx", code), ["react/no-multi-comp"]);
+  for (const file of ["src/routes/home.tsx", "src/components/ui/button.tsx", "src/components/generated/parts.tsx"]) {
+    assert.deepEqual(await ruleIds(eslint, file, code), []);
+  }
+});
