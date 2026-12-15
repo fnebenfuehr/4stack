@@ -13,6 +13,7 @@ Agents and humans must follow this document. If unclear, prefer clarity over cle
 
 - Code is the source of truth, not comments. Make intent clear through names and structure.
 - Say it with a name, a type or a test. Keep only a reason the code cannot show, as one short `// why: ...` line without issue numbers.
+- A lint exception says why on its line: `// eslint-disable-next-line <rule> -- <reason>` (lint: `require-description`).
 
 ## Types and errors
 

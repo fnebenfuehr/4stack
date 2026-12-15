@@ -46,6 +46,7 @@ What the preset sets:
 - Type-aware on TypeScript files: `no-floating-promises`, `no-misused-promises`. An async function may be passed as a JSX event handler (`checksVoidReturn.attributes` is off), and test files are exempt from both rules. With type information on, unicorn rules that use it report more too, for example `unicorn/no-useless-coercion` on `String(value)` where the value is already a string. That is adopted, not suppressed.
 - `max-lines`: 300 per file, blank lines and comments not counted, tests exempt.
 - `local/no-comments`: no comments except a one-line `// why: ...` (lowercase), `TODO:`/`FIXME:` and tool directives.
+- `@eslint-community/eslint-comments/require-description`: an `eslint-disable`, `eslint-disable-line` or `eslint-disable-next-line` comment gives its reason after ` -- `, for example `// eslint-disable-next-line no-console -- the CLI prints its result`. There is no expiry date. The plugin comes with this package.
 - File names in kebab-case, early returns (`unicorn/prefer-early-return`).
 - Off on purpose: a boolean name prefix and `await` over `.then` are review points, not lint.
 

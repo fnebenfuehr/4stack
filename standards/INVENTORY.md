@@ -19,6 +19,7 @@ See [Not linted yet](coding-standards.md#not-linted-yet) for pending standards.
 | Early returns and shallow nesting | `unicorn/prefer-early-return` enabled. `max-depth` is a candidate for the nesting limit. |
 | Pure by default, I/O at boundaries | Review. Existing `boundaries/dependencies` can protect declared import boundaries. |
 | Only non-obvious why comments, omit when in doubt | Custom `local/no-comments`. Review whether a one-line `// why: ...` comment is necessary and accurate. |
+| A lint exception says why | Existing `@eslint-community/eslint-comments/require-description` on the three disable comment forms |
 | Issue/PR refs only in TODO/FIXME exceptions | Custom `local/no-comments` bars issue numbers in why comments and permits standalone TODO/FIXME comments. |
 | Strict TypeScript; avoid implicit any | Compiler `strict` and existing `@typescript-eslint/no-explicit-any` for explicit any |
 | Precise unions and explicit nullability | Compiler `strictNullChecks` via `strict`. Review model precision and whether null and undefined carry clear meanings. |
