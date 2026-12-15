@@ -7,6 +7,7 @@ Agents and humans must follow this document. If unclear, prefer clarity over cle
 - Name by intent and domain, not implementation. Use verb–noun function names and avoid abbreviations that obscure intent.
 - Files export one main thing. Name the file for that export in kebab-case (e.g. `fetch-user.ts` for `fetchUser`). Keep modules focused on one capability or domain slice.
 - Single responsibility. When an options object is warranted, choose clear defaults. Split functions when it makes the operation clearer.
+- At most 15 paths through a function (lint: `complexity`). Over it: pin the behaviour with a test, then reshape. Where the shape is deliberate, disable the line with a reason.
 - Pure by default. Isolate I/O at boundaries.
 
 ## Comments

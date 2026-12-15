@@ -45,6 +45,7 @@ What the preset sets:
 - `@eslint/js` recommended, `typescript-eslint` strict, `eslint-plugin-unicorn` recommended (they come with this package).
 - Type-aware on TypeScript files: `no-floating-promises`, `no-misused-promises`. An async function may be passed as a JSX event handler (`checksVoidReturn.attributes` is off), and test files are exempt from both rules. With type information on, unicorn rules that use it report more too, for example `unicorn/no-useless-coercion` on `String(value)` where the value is already a string. That is adopted, not suppressed.
 - `max-lines`: 300 per file, blank lines and comments not counted, tests exempt.
+- `complexity`: at most 15 paths through a function, on TypeScript files, tests exempt. Every `if`, loop, `case`, `catch`, ternary, `&&`, `||`, `??`, `?.` and default value counts as one, so markup with a few `&&` and `??` stays well below. ESLint's message only gives the number. What to do: pin the behaviour with a test, then reshape (a lookup table, early returns, a named helper per decision). Where the shape is deliberate, disable the line and give the reason.
 - `local/no-comments`: no comments except a one-line `// why: ...` (lowercase), `TODO:`/`FIXME:` and tool directives.
 - File names in kebab-case, early returns (`unicorn/prefer-early-return`).
 - Off on purpose: a boolean name prefix and `await` over `.then` are review points, not lint.
@@ -94,11 +95,18 @@ Type-aware linting needs every linted `.ts`/`.tsx` file to be covered by a `tsco
 }
 ```
 
-A file that is over 300 lines when a project adopts the preset gets pinned in the project, so it can shrink but not grow:
+#### Adopting a rule in existing code
 
-```js
-{ files: ["src/big-file.ts"], rules: { "max-lines": ["error", { max: 412, skipBlankLines: true, skipComments: true }] } }
+A project that already breaks a rule freezes what it has with ESLint's bulk suppressions, so new violations fail and the old ones become the work list:
+
+```bash
+eslint . --suppress-rule complexity   # writes eslint-suppressions.json: commit it
+eslint . --prune-suppressions         # after a fix: drop the entries that no longer occur
 ```
+
+- Run ESLint from the repo root. A run started in a subfolder does not see the root's `eslint-suppressions.json`.
+- The file holds one count per file and rule. A frozen file fails only when its count goes up, so a function that already breaks the rule can still grow.
+- ESLint fails on an entry that no longer occurs until it is pruned, so the list can only shrink.
 
 ### TypeScript
 
