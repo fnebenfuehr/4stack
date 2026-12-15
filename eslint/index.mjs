@@ -72,6 +72,7 @@ export default [
         "error",
         { checksVoidReturn: { attributes: false } },
       ],
+      complexity: ["error", { max: 15 }],
     },
   },
 

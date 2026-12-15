@@ -13,6 +13,7 @@ See [Not linted yet](coding-standards.md#not-linted-yet) for pending standards.
 | Kebab-case filenames (e.g. `fetch-user.ts`), named for the main export | Existing `unicorn/filename-case` for casing. Custom for export/name pairing. Review what counts as main. |
 | Avoid abbreviations | Existing `unicorn/name-replacements` for known names. Review domain literacy. |
 | Single responsibility | Review |
+| At most 15 paths through a function | Existing `complexity`, max 15, on TypeScript files, tests exempt |
 | Functions at most 60–80 lines | Pending. ESLint `max-lines-per-function` is a candidate once an exact limit is chosen. |
 | At most three parameters | Pending. ESLint `max-params` is a candidate. Review options shape and defaults. |
 | Avoid boolean parameters | Pending. A custom rule could check declared boolean parameters. |

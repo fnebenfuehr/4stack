@@ -88,6 +88,59 @@ test("a wrapped function body is reported, a boolean without prefix and .then ar
   assert.deepEqual(await ruleIds(taste), []);
 });
 
+const BRANCHING_HOOK = `type Step = {
+  kind: "timed" | "reps" | "rest";
+  isPaused: boolean;
+  isMax: boolean;
+  isLast: boolean;
+  elapsed: number;
+  target: number;
+  autoAdvance: boolean;
+  holdStartedAt: number | null;
+};
+
+export function usePrimaryAction(step: Step | null, isOnline: boolean) {
+  if (!step) return "start";
+  if (step.isPaused) return "resume";
+  if (step.kind === "rest") {
+    if (step.elapsed >= step.target && step.autoAdvance) return "next";
+    return step.elapsed >= step.target ? "continue" : "skip";
+  }
+  if (step.kind === "timed") {
+    if (step.isMax && step.holdStartedAt === null) return "hold";
+    if (step.isMax) return "stop";
+    if (step.elapsed < step.target) return "pause";
+    if (step.autoAdvance && !step.isLast) return "next";
+  }
+  if (step.isLast && !isOnline) return "retry";
+  if (step.isLast) return "finish";
+  return isOnline || step.kind === "reps" ? "done" : "wait";
+}
+`;
+
+const MARKUP_COMPONENT = `type Session = { title?: string; steps?: string[]; note: string | null };
+
+export function SessionCard({ session, compact = false }: { session?: Session; compact?: boolean }) {
+  const steps = session?.steps ?? [];
+  return (
+    <section>
+      <h2>{session?.title ?? "Session"}</h2>
+      {!compact && <p>{session?.note ?? "No note"}</p>}
+      {steps.length > 0 && <p>{steps.join(", ")}</p>}
+    </section>
+  );
+}
+`;
+
+test("a function with more than 15 paths is reported, a test file is not", async () => {
+  assert.deepEqual(await ruleIds(BRANCHING_HOOK), ["complexity"]);
+  assert.deepEqual(await ruleIds(BRANCHING_HOOK, "sample.test.ts"), []);
+});
+
+test("a component with a default prop, ?., ?? and && in its markup passes", async () => {
+  assert.deepEqual(await ruleIds(MARKUP_COMPONENT, "view.tsx"), []);
+});
+
 const RELATIVE_IMPORTS = [
   'import { total } from "./total";\nexport const sum = total + 1;\n',
   'import { total } from "../total";\nexport const sum = total + 1;\n',
