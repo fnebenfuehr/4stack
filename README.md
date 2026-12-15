@@ -47,6 +47,7 @@ What the preset sets:
 - `max-lines`: 300 per file, blank lines and comments not counted, tests exempt.
 - `complexity`: at most 15 paths through a function, on TypeScript files, tests exempt. Every `if`, loop, `case`, `catch`, ternary, `&&`, `||`, `??`, `?.` and default value counts as one, so markup with a few `&&` and `??` stays well below. ESLint's message only gives the number. What to do: pin the behaviour with a test, then reshape (a lookup table, a named helper per decision). Where the shape is deliberate, disable the line and give the reason.
 - `local/no-comments`: no comments except a one-line `// why: ...` (lowercase), `TODO:`/`FIXME:` and tool directives.
+- `@eslint-community/eslint-comments/require-description`: an `eslint-disable`, `eslint-disable-line` or `eslint-disable-next-line` comment gives its reason after ` -- `, for example `// eslint-disable-next-line no-console -- the CLI prints its result`. There is no expiry date. The plugin comes with this package.
 - File names in kebab-case, early returns (`unicorn/prefer-early-return`).
 - Off on purpose: a boolean name prefix and `await` over `.then` are review points, not lint.
 

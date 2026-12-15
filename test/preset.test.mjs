@@ -63,6 +63,23 @@ test("a comment is reported, a why-note is not", async () => {
   assert.deepEqual(await ruleIds("// why: the API counts from one\nexport const total = 1;\n"), []);
 });
 
+const DISABLED_RULE = "@typescript-eslint/no-explicit-any";
+const DISABLES = [
+  (reason) => `// eslint-disable-next-line ${DISABLED_RULE}${reason}\nexport const value: any = 1;\n`,
+  (reason) => `export const value: any = 1; // eslint-disable-line ${DISABLED_RULE}${reason}\n`,
+  (reason) =>
+    `/* eslint-disable ${DISABLED_RULE}${reason} */\nexport const value: any = 1;\n/* eslint-enable ${DISABLED_RULE} */\n`,
+];
+
+for (const disable of DISABLES) {
+  test(`a disable without a reason is reported, with one it passes: ${JSON.stringify(disable(""))}`, async () => {
+    assert.deepEqual(await ruleIds(disable("")), [
+      "@eslint-community/eslint-comments/require-description",
+    ]);
+    assert.deepEqual(await ruleIds(disable(" -- the library types this as any")), []);
+  });
+}
+
 test("source in a folder named build is linted", async () => {
   const code = "// adds one\nexport const total = 1;\n";
   assert.deepEqual(await ruleIds(code, "build/sample.ts"), ["local/no-comments"]);

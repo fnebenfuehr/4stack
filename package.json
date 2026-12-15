@@ -17,6 +17,7 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^10.0.1",
     "eslint-plugin-unicorn": "^79.0.0",
     "typescript-eslint": "^8.72.1"
