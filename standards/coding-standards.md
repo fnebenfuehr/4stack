@@ -10,6 +10,21 @@ Agents and humans must follow this document. If unclear, prefer clarity over cle
 - At most 15 paths through a function (lint: `complexity`). Over it: pin the behaviour with a test, then reshape. Where the shape is deliberate, disable the line with a reason.
 - Pure by default. Isolate I/O at boundaries.
 
+- Keep imports within the declared layers. Routes compose features and shared
+  code, features use their own slice and shared code, and shared code stays
+  independent of features. This lets a feature change without coupling unrelated
+  slices and keeps shared modules reusable.
+- Use components, hooks, lib, and utils for the direct folders in a feature.
+  Consistent locations let readers find an implementation without learning a
+  separate structure for each feature. Extend the list when the app has a named
+  convention of its own.
+- Put `use-*.ts(x)` under a hooks folder so callers know where to find hooks
+  and can distinguish them from regular helpers.
+- Give block-bodied JSX handlers a name so markup shows the action without
+  embedding its control flow. Keep short expression handlers inline.
+- Keep one React component per file so each component has a discoverable home.
+  Framework route modules and vendored UI may keep their own layout.
+
 ## Comments
 
 - Code is the source of truth, not comments. Make intent clear through names and structure.

@@ -51,6 +51,44 @@ What the preset sets:
 - File names in kebab-case, early returns (`unicorn/prefer-early-return`).
 - Off on purpose: a boolean name prefix and `await` over `.then` are review points, not lint.
 
+#### Feature boundaries and React structure
+
+Register the app's existing React plugin before applying these configs. Pass the
+existing boundaries plugin to reuse it with the app's TypeScript import resolver.
+
+```js
+import { fixupPluginRules } from "@eslint/compat";
+import boundaries from "eslint-plugin-boundaries";
+import react from "eslint-plugin-react";
+import preset, { featureBoundaries, reactStructure } from "4stack/eslint";
+
+export default [
+  ...preset,
+  { files: ["src/**/*.{jsx,tsx}"], plugins: { react: fixupPluginRules(react) } },
+  featureBoundaries(boundaries),
+  ...reactStructure(),
+];
+```
+
+- `featureBoundaries` takes `sourceRoot` (default `src`), `app`, `feature`,
+  `shared`, and `tsconfig` overrides. Its default layers are routes, features,
+  and shared components/hooks/lib/utils. The feature glob captures the feature
+  name at its first wildcard. Local files outside the declared globs are
+  unclassified. The dependency policy only checks classified layers, so add
+  app-specific globs for any folders that need protection.
+- `structure/allowed-folders` allows components, hooks, lib, and utils directly
+  under the source root or any feature. The root also allows routes and features.
+  Extend both lists with `additionalFolders` or only the root with
+  `additionalRootFolders`. Files directly in the root or a feature are allowed.
+- `structure/hook-location` places `use-*.ts` and `use-*.tsx` under a hooks folder.
+- `structure/jsx-arrow-body` requires a named handler for block-bodied arrows in
+  JSX attributes. Expression-bodied arrows are allowed.
+- `react/no-multi-comp` allows one component per JSX file, with route and
+  `components/ui` exemptions. Add vendor or generated globs with
+  `componentIgnores`. Other rules still apply in those paths.
+- Set `sourceRoot` for both configs when the app is inside a monorepo. Use the
+  listed rule IDs with ESLint bulk suppressions on adoption.
+
 #### Absolute imports only
 
 Not part of the default array, because it only makes sense where an import alias exists. A project applies it to the folders that have one:

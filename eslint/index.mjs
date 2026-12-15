@@ -1,3 +1,6 @@
+export { featureBoundaries } from "./feature-boundaries.mjs";
+export { reactStructure } from "./react-structure.mjs";
+
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
 import js from "@eslint/js";
 import unicorn from "eslint-plugin-unicorn";
