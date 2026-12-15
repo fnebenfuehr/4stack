@@ -1,6 +1,7 @@
 {
   "name": "4stack",
   "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "description": "Shared ESLint preset and tsconfig base",
   "repository": {
