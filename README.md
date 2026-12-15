@@ -1,6 +1,6 @@
 # 4stack
 
-Florian's shared engineering standards for all 4com projects and coding agents (Claude Code, Codex, Antigravity).
+Shared engineering standards, an ESLint flat-config preset, and a TypeScript base config.
 
 - `standards/` — the one prose source for rules that can't be linted.
 - `eslint/` — shared ESLint flat-config preset (and `tsconfig` base) every repo extends.
@@ -10,19 +10,19 @@ Rule of thumb: anything that can be checked becomes a lint rule or CI check, not
 
 ## Use in a project
 
-Add it as a git dependency, pinned to a commit or a tag:
+Install the package and its peers from npm.
 
-```json
-"devDependencies": {
-  "4stack": "github:fnebenfuehr/4stack#<commit or tag>",
-  "eslint": "^10.4.0",
-  "typescript": "^6.0.0"
-}
+```bash
+npm install --save-dev 4stack eslint@^10.4.0 typescript@^6.0.0
 ```
 
 Needs Node 22.13+ or 24+, ESLint 10.4+ and TypeScript 5.4 to 6.0.
 
-The repo is public, so this installs without credentials, in CI and on the hosting build too.
+Dependabot can open dependency bumps for projects with npm updates configured.
+A newly enabled lint rule is a breaking change. For a major upgrade, bump
+`4stack`, run lint, and fix violations or baseline existing ones with
+`npx eslint . --suppress-rule <rule>` from the project root. Commit
+`eslint-suppressions.json` with the dependency bump and lockfile, then rerun lint.
 
 ### ESLint
 
@@ -126,6 +126,11 @@ The base follows Matt Pocock's TSConfig cheat sheet for code a bundler builds: `
 `noUncheckedIndexedAccess` is the costly one in an existing code base. A project may set it to `false` when it adopts the base and turn it on with a clean-up PR per area.
 
 ## Develop
+
+Use Conventional Commit titles for squash merges. A new enabled lint rule uses
+`feat!:` (or a `BREAKING CHANGE:` footer in the squash commit) so it triggers a
+major release. Docs and chores alone do not trigger a release.
+
 
 ```bash
 bun install
