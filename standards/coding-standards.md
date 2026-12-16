@@ -11,13 +11,16 @@ Agents and humans must follow this document. If unclear, prefer clarity over cle
 - Pure by default. Isolate I/O at boundaries.
 
 - Keep imports within the declared layers. Routes compose features and shared
-  code, features use their own slice and shared code, and shared code stays
-  independent of features. This lets a feature change without coupling unrelated
-  slices and keeps shared modules reusable.
-- Use components, hooks, lib, and utils for the direct folders in a feature.
-  Consistent locations let readers find an implementation without learning a
-  separate structure for each feature. Extend the list when the app has a named
-  convention of its own.
+  code. Shared code stays independent of features. A parent feature owns access
+  to its sub-features, so callers across the app stay independent of those details.
+- Use `components`, `hooks` and `lib` for shared code and each feature.
+  Give non-component, non-hook code one home in `lib`. Keep code and colocated
+  tests flat within each folder so readers can find files without learning a
+  local layout. Shared `components/ui` houses shadcn files. Routes follow the
+  framework's layout.
+- Add a sub-feature only when its parent has grown enough to benefit from a
+  separate slice. Use the same folders and keep it one level deep. It may
+  import its own files, its parent's files and shared code.
 - Put `use-*.ts(x)` under a hooks folder so callers know where to find hooks
   and can distinguish them from regular helpers.
 - Give block-bodied JSX handlers a name so markup shows the action without

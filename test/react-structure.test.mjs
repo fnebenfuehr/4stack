@@ -30,7 +30,10 @@ test("restricts layers and allows same-feature and shared imports", async (conte
   const cwd = mkdtempSync(path.join(os.tmpdir(), "4stack-boundaries-"));
   context.after(() => rmSync(cwd, { force: true, recursive: true }));
   symlinkSync(path.resolve(import.meta.dirname, "../node_modules"), path.join(cwd, "node_modules"));
-  for (const file of ["screens/home.ts", "domains/a/item.ts", "domains/a/peer.ts", "domains/b/item.ts", "common/value.ts"]) {
+  const timer = "domains/a/features/timer/lib/value.ts";
+  const sibling = "domains/a/features/results/lib/value.ts";
+  const files = ["screens/home.ts", "domains/a/item.ts", "domains/a/peer.ts", "domains/b/item.ts", "common/value.ts", timer, sibling];
+  for (const file of files) {
     const target = path.join(cwd, "app", file);
     mkdirSync(path.dirname(target), { recursive: true });
     writeFileSync(target, "export const total = 1;");
@@ -50,18 +53,86 @@ test("restricts layers and allows same-feature and shared imports", async (conte
   assert.deepEqual(await ruleIds(eslint, "app/common/value.ts", 'import "../domains/a/item";'), [
     "boundaries/dependencies",
   ]);
+  assert.deepEqual(await ruleIds(eslint, "app/domains/a/item.ts",
+    'import "./features/timer/lib/value";'), []);
+  assert.deepEqual(await ruleIds(eslint, "app/screens/home.ts",
+    'import "../domains/a/features/timer/lib/value";'), ["boundaries/dependencies"]);
+  assert.deepEqual(await ruleIds(eslint, `app/${sibling}`,
+    'import "../../timer/lib/value";'), ["boundaries/dependencies"]);
 });
 
-test("checks direct folders and accepts configured additions", async () => {
+test("only the parent and the sub-feature itself can import a sub-feature", async (context) => {
+  const cwd = mkdtempSync(path.join(os.tmpdir(), "4stack-subfeature-"));
+  context.after(() => rmSync(cwd, { force: true, recursive: true }));
+  symlinkSync(path.resolve(import.meta.dirname, "../node_modules"), path.join(cwd, "node_modules"));
+  const app = "src/routes/home.ts";
+  const shared = "src/lib/value.ts";
+  const parent = "src/features/run/components/page.ts";
+  const other = "src/features/plan/lib/value.ts";
+  const sub = "src/features/run/features/timer/hooks/use-timer.ts";
+  const peer = "src/features/run/features/timer/lib/value.ts";
+  const sibling = "src/features/run/features/results/lib/value.test.ts";
+  const otherSub = "src/features/plan/features/timer/lib/value.ts";
+  for (const file of [app, shared, parent, other, sub, peer, sibling, otherSub]) {
+    const target = path.join(cwd, file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, "export const total = 1;");
+  }
+  writeFileSync(path.join(cwd, "tsconfig.json"), "{}");
+
+  const eslint = linter(cwd, featureBoundaries(boundaries, { tsconfig: path.join(cwd, "tsconfig.json") }));
+  const cases = [
+    [parent, "../features/timer/hooks/use-timer", []],
+    [peer, "../hooks/use-timer", []],
+    [sub, "../../../components/page", []],
+    [sub, "../../../../../lib/value", []],
+    [app, "../features/run/features/timer/hooks/use-timer", ["boundaries/dependencies"]],
+    [shared, "../features/run/features/timer/hooks/use-timer", ["boundaries/dependencies"]],
+    [other, "../../run/features/timer/hooks/use-timer", ["boundaries/dependencies"]],
+    [sibling, "../../timer/hooks/use-timer", ["boundaries/dependencies"]],
+    [otherSub, "../../../../run/features/timer/hooks/use-timer", ["boundaries/dependencies"]],
+  ];
+  for (const [file, dependency, expected] of cases) {
+    assert.deepEqual(await ruleIds(eslint, file, `import "${dependency}";`), expected, `${file} → ${dependency}`);
+  }
+});
+
+test("enforces flat folders with one level of sub-features", async () => {
   const eslint = linter(import.meta.dirname, ...reactStructure({
     additionalFolders: ["model"],
     additionalRootFolders: ["test"],
   }));
-  assert.deepEqual(await ruleIds(eslint, "src/misc/value.ts"), ["structure/allowed-folders"]);
-  assert.deepEqual(await ruleIds(eslint, "src/features/run/misc/value.ts"), ["structure/allowed-folders"]);
-  assert.deepEqual(await ruleIds(eslint, "src/features/run/components/clock/value.ts"), []);
-  assert.deepEqual(await ruleIds(eslint, "src/features/run/model/value.ts"), []);
-  assert.deepEqual(await ruleIds(eslint, "src/test/value.ts"), []);
+  const allowed = [
+    "src/index.ts",
+    "src/components/ui/button.tsx",
+    "src/lib/format.test.ts",
+    "src/features/run/hooks/use-timer.ts",
+    "src/features/run/model/value.ts",
+    "src/features/run/features/timer/lib/clock.test.ts",
+    "src/routes/run/history/index.tsx",
+    "src/test/value.ts",
+  ];
+  const forbidden = [
+    "src/misc/value.ts",
+    "src/utils/value.ts",
+    "src/helpers/value.ts",
+    "src/hooks/internal/use-timer.ts",
+    "src/lib/internal/value.ts",
+    "src/components/ai-elements/value.tsx",
+    "src/components/ui/internal/value.tsx",
+    "src/features/run/value.ts",
+    "src/features/run/helpers/value.ts",
+    "src/features/run/utils/value.ts",
+    "src/features/run/components/clock/value.ts",
+    "src/features/run/components/ui/value.tsx",
+    "src/features/run/features/timer/index.ts",
+    "src/features/run/features/timer/lib/internal/value.ts",
+    "src/features/run/features/timer/features/countdown/lib/value.ts",
+  ];
+  for (const file of allowed) assert.deepEqual(await ruleIds(eslint, file), [], file);
+  for (const file of forbidden) {
+    assert.deepEqual(await ruleIds(eslint, file), ["structure/allowed-folders"], file);
+  }
 });
 
 test("requires use-* TypeScript files to live under hooks", async () => {
@@ -97,7 +168,10 @@ test("reports multiple JSX components outside configurable exemptions", async ()
   }));
   const code = "export function First() { return <div />; } export function Second() { return <div />; }";
   assert.deepEqual(await ruleIds(eslint, "src/components/multiple.tsx", code), ["react/no-multi-comp"]);
-  for (const file of ["src/routes/home.tsx", "src/components/ui/button.tsx", "src/components/generated/parts.tsx"]) {
+  for (const file of ["src/routes/home.tsx", "src/components/ui/button.tsx"]) {
     assert.deepEqual(await ruleIds(eslint, file, code), []);
   }
+  assert.deepEqual(await ruleIds(eslint, "src/components/generated/parts.tsx", code), [
+    "structure/allowed-folders",
+  ]);
 });
