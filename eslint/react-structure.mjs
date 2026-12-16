@@ -1,6 +1,6 @@
 import path from "node:path";
 
-const sharedFolders = ["components", "hooks", "lib", "utils"];
+const sharedFolders = ["components", "hooks", "lib"];
 
 const allowedFolders = {
   meta: {
@@ -16,19 +16,43 @@ const allowedFolders = {
         additionalProperties: false,
       },
     ],
-    messages: { folder: "Move this file out of '{{folder}}'. Use one of these folders: {{allowed}}." },
+    messages: {
+      folder: "Move this file out of '{{folder}}'. Use one of these folders: {{allowed}}.",
+      nested: "Move this file out of '{{folder}}'. Keep files directly in '{{parent}}'.",
+    },
   },
   create(context) {
     const { sourceRoot, rootFolders, featureFolders } = context.options[0];
     const relative = path.relative(path.resolve(context.cwd, sourceRoot), context.physicalFilename);
     const folders = path.dirname(relative).split(path.sep);
-    const inFeature = folders[0] === "features" && folders.length > 2;
-    const folder = inFeature ? folders[2] : folders[0];
+    if (folders[0] === ".") return {};
+
+    const inFeature = folders[0] === "features";
+    const depth = inFeature ? (folders[2] === "features" ? 4 : 2) : 0;
+    const [folder, nested, deeper] = folders.slice(depth);
     const allowed = inFeature ? featureFolders : rootFolders;
-    if (folder === "." || allowed.includes(folder)) return {};
+    if (!allowed.includes(folder)) {
+      return {
+        Program(node) {
+          context.report({
+            node,
+            messageId: "folder",
+            data: { folder: folder ?? path.dirname(relative), allowed: allowed.join(", ") },
+          });
+        },
+      };
+    }
+
+    const flat = featureFolders.includes(folder);
+    const sharedUi = !inFeature && folder === "components" && nested === "ui";
+    if (!flat || !nested || (sharedUi && !deeper)) return {};
     return {
       Program(node) {
-        context.report({ node, messageId: "folder", data: { folder, allowed: allowed.join(", ") } });
+        context.report({
+          node,
+          messageId: "nested",
+          data: { folder: sharedUi ? deeper : nested, parent: sharedUi ? "components/ui" : folder },
+        });
       },
     };
   },

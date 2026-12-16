@@ -42,8 +42,8 @@ See [Not linted yet](coding-standards.md#not-linted-yet) for pending standards.
 | Enumerable styling uses data attributes and Tailwind variants | Pending. A custom check could catch obvious conditional class strings. |
 | Define variants with cva, avoid class-string resolver functions | Pending. A custom check could catch recognizable class helpers and ternary chains. |
 | Named block-bodied JSX handlers | `structure/jsx-arrow-body` |
-| Feature import layers and slice isolation | `boundaries/dependencies` through `featureBoundaries` |
-| Direct source and feature folder names | `structure/allowed-folders` |
+| Feature import layers and parent-only sub-feature imports | `boundaries/dependencies` through `featureBoundaries` |
+| Flat shared, feature and sub-feature folders | `structure/allowed-folders` |
 | Hook file location | `structure/hook-location` |
 | One React component per JSX file | `react/no-multi-comp` through `reactStructure` |
 | Behavior-focused tests, representative fixtures, edge cases before refactors | Review |

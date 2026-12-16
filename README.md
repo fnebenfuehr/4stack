@@ -71,15 +71,22 @@ export default [
 ```
 
 - `featureBoundaries` takes `sourceRoot` (default `src`), `app`, `feature`,
-  `shared`, and `tsconfig` overrides. Its default layers are routes, features,
-  and shared components/hooks/lib/utils. The feature glob captures the feature
-  name at its first wildcard. Local files outside the declared globs are
-  unclassified. The dependency policy only checks classified layers, so add
-  app-specific globs for any folders that need protection.
-- `structure/allowed-folders` allows components, hooks, lib, and utils directly
-  under the source root or any feature. The root also allows routes and features.
-  Extend both lists with `additionalFolders` or only the root with
-  `additionalRootFolders`. Files directly in the root or a feature are allowed.
+  `shared`, and `tsconfig` overrides. Routes compose features and shared code.
+  Shared code stays independent of features. Each feature can import its own
+  sub-features. A sub-feature can use its own files, its parent and shared code.
+  Other features, sibling sub-features and routes cannot import it directly.
+  Use a feature glob ending in `/*/**` to classify sub-features under a custom
+  feature path. Files outside the declared globs are unclassified.
+- `structure/allowed-folders` uses `components`, `hooks` and `lib` at the
+  shared, feature and sub-feature levels. Put other code in `lib` so it has one
+  home. Keep files, including colocated tests, directly in those folders. The
+  sole built-in nested exception is shared `components/ui` for shadcn.
+  Routes keep the framework's layout. Use
+  `features/<feature>/features/<subfeature>/` only when a feature has grown
+  enough to need a subdivision. Sub-features cannot nest.
+- Source-root files are allowed. Use `additionalFolders` for explicit
+  additional code folders or `additionalRootFolders` for app-specific
+  top-level folders.
 - `structure/hook-location` places `use-*.ts` and `use-*.tsx` under a hooks folder.
 - `structure/jsx-arrow-body` requires a named handler for block-bodied arrows in
   JSX attributes. Expression-bodied arrows are allowed.
