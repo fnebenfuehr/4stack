@@ -81,18 +81,18 @@ export default [
 - `structure/allowed-folders` uses `components`, `hooks` and `lib` at the
   shared, feature and sub-feature levels. Put other code in `lib` so it has one
   home. Keep files, including colocated tests, directly in those folders. The
-  sole built-in nested exception is shared `components/ui` for shadcn.
+  sole built-in nested exception is shared `components/ui` for shadcn; `uiFolder` (a path under `sourceRoot`, default `components/ui`) renames it. That folder is also exempt from `react/no-multi-comp` and from the hook checks below.
   Routes keep the framework's layout. Use
   `features/<feature>/features/<subfeature>/` only when a feature has grown
   enough to need a subdivision. Sub-features cannot nest.
 - Source-root files are allowed. Use `additionalFolders` for explicit
   additional code folders or `additionalRootFolders` for app-specific
   top-level folders.
-- `structure/hook-location` places `use-*.ts` and `use-*.tsx` under a hooks folder, and allows an exported `use[A-Z]*` function (declared, `const`, or listed) only in a file under a hooks folder. Re-exports (`export { useX } from "…"`) are not checked, nor is shadcn's `components/ui`. A context hook lives in `hooks/` and imports the context from `lib/` (or the provider's file), so the provider file exports the context and the provider, never the hook.
+- `structure/hook-location` places `use-*.ts` and `use-*.tsx` under a hooks folder, and allows an exported `use[A-Z]*` function (declared, `const`, or listed) only in a file under a hooks folder. Re-exports (`export { useX } from "…"`) are not checked, nor is the `uiFolder`. A context hook lives in `hooks/` and imports the context from `lib/` (or the provider's file), so the provider file exports the context and the provider, never the hook.
 - `structure/jsx-arrow-body` requires a named handler for block-bodied arrows in
   JSX attributes. Expression-bodied arrows are allowed.
 - `react/no-multi-comp` allows one component per JSX file, with route and
-  `components/ui` exemptions. Add vendor or generated globs with
+  `uiFolder` exemptions. Add vendor or generated globs with
   `componentIgnores`. Other rules still apply in those paths.
 - Set `sourceRoot` for both configs when the app is inside a monorepo. Use the
   listed rule IDs with ESLint bulk suppressions on adoption.

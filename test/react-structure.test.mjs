@@ -200,3 +200,16 @@ test("hook exports: re-exports, default exports and shadcn ui are handled", asyn
   assert.deepEqual(await ruleIds(eslint, "src/components/ui/form.tsx", "export function useFormField() { return 1; }"), []);
 });
 
+
+test("uiFolder moves the shadcn exemptions in all three rules", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure({ uiFolder: "components/shadcn" }));
+  const two = "export function A() { return <a />; } export function B() { return <b />; }";
+  assert.deepEqual(await ruleIds(eslint, "src/components/shadcn/button.tsx", two), []);
+  assert.deepEqual(await ruleIds(eslint, "src/components/shadcn/form.tsx", "export function useFormField() { return 1; }"), []);
+  assert.deepEqual(await ruleIds(eslint, "src/components/shadcn/inner/value.ts"), ["structure/allowed-folders"]);
+  const hook = "export function useFormField() { return 1; }";
+  // why: with another uiFolder, components/ui is an ordinary nested folder again
+  assert.deepEqual(await ruleIds(eslint, "src/components/ui/button.tsx", two), ["structure/allowed-folders", "react/no-multi-comp"]);
+  assert.deepEqual(await ruleIds(eslint, "src/components/ui/value.ts"), ["structure/allowed-folders"]);
+  assert.deepEqual(await ruleIds(eslint, "src/components/ui/form.tsx", hook), ["structure/allowed-folders", "structure/hook-location"]);
+});
