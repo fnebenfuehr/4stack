@@ -190,3 +190,13 @@ test("exported use* functions live in a hooks folder", async () => {
   assert.deepEqual(await ruleIds(eslint, "src/lib/timer.ts", "export const user = 1; export function useless() {}"), []);
   assert.deepEqual(await ruleIds(eslint, "src/lib/timer.ts", "function useTimer() { return 1; } export const timer = useTimer;"), []);
 });
+
+test("hook exports: re-exports, default exports and shadcn ui are handled", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure());
+  assert.deepEqual(await ruleIds(eslint, "src/lib/index.ts", 'export { useTimer } from "../hooks/use-timer";'), []);
+  assert.deepEqual(await ruleIds(eslint, "src/lib/index.ts", 'export * from "../hooks/use-timer";'), []);
+  assert.deepEqual(await ruleIds(eslint, "src/lib/timer.ts", "export default function useTimer() { return 1; }"), ["structure/hook-location"]);
+  assert.deepEqual(await ruleIds(eslint, "src/hooks/use-timer.ts", "export default function useTimer() { return 1; }"), []);
+  assert.deepEqual(await ruleIds(eslint, "src/components/ui/form.tsx", "export function useFormField() { return 1; }"), []);
+});
+

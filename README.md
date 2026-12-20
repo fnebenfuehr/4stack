@@ -88,7 +88,7 @@ export default [
 - Source-root files are allowed. Use `additionalFolders` for explicit
   additional code folders or `additionalRootFolders` for app-specific
   top-level folders.
-- `structure/hook-location` places `use-*.ts` and `use-*.tsx` under a hooks folder, and allows an exported `use[A-Z]*` function (declared, `const`, or listed) only in a file under a hooks folder.
+- `structure/hook-location` places `use-*.ts` and `use-*.tsx` under a hooks folder, and allows an exported `use[A-Z]*` function (declared, `const`, or listed) only in a file under a hooks folder. Re-exports (`export { useX } from "…"`) are not checked, nor is shadcn's `components/ui`. A context hook lives in `hooks/` and imports the context from `lib/` (or the provider's file), so the provider file exports the context and the provider, never the hook.
 - `structure/jsx-arrow-body` requires a named handler for block-bodied arrows in
   JSX attributes. Expression-bodied arrows are allowed.
 - `react/no-multi-comp` allows one component per JSX file, with route and

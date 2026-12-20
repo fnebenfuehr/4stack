@@ -63,6 +63,8 @@ const HOOK_NAME = /^use[A-Z]/;
 
 function exportedHookNames(node) {
   const { declaration, specifiers } = node;
+  // why: a re-export names a hook that lives elsewhere, where it is checked
+  if (node.source) return [];
   const names = [];
   if (declaration?.type === "FunctionDeclaration" && declaration.id) names.push(declaration.id);
   if (declaration?.type === "VariableDeclaration") {
@@ -84,10 +86,16 @@ const hookLocation = {
     const filename = context.physicalFilename;
     const root = path.resolve(context.cwd, context.options[0]);
     const folders = path.relative(root, path.dirname(filename)).split(path.sep);
-    if (folders.includes("hooks")) return {};
+    // why: shadcn code in components/ui exports its own hooks (useFormField, useSidebar)
+    if (folders.includes("hooks") || (folders[0] === "components" && folders[1] === "ui")) return {};
     return {
       Program(node) {
         if (/^use-.+\.tsx?$/.test(path.basename(filename))) context.report({ node, messageId: "location" });
+      },
+      ExportDefaultDeclaration({ declaration }) {
+        if (declaration.type === "FunctionDeclaration" && HOOK_NAME.test(declaration.id?.name ?? "")) {
+          context.report({ node: declaration.id, messageId: "exported", data: { name: declaration.id.name } });
+        }
       },
       ExportNamedDeclaration(node) {
         for (const id of exportedHookNames(node)) {
