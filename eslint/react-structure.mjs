@@ -28,7 +28,8 @@ const allowedFolders = {
     if (folders[0] === ".") return {};
 
     const inFeature = folders[0] === "features";
-    const depth = inFeature ? (folders[2] === "features" ? 4 : 2) : 0;
+    const featureDepth = folders[2] === "features" ? 4 : 2;
+    const depth = inFeature ? featureDepth : 0;
     const [folder, nested, deeper] = folders.slice(depth);
     const allowed = inFeature ? featureFolders : rootFolders;
     if (!allowed.includes(folder)) {
