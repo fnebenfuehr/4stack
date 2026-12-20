@@ -175,3 +175,41 @@ test("reports multiple JSX components outside configurable exemptions", async ()
     "structure/allowed-folders",
   ]);
 });
+
+test("exported use* functions live in a hooks folder", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure());
+  const hook = {
+    declared: "export function useTimer() { return 1; }",
+    arrow: "export const useTimer = () => 1;",
+    listed: "const useTimer = () => 1; export { useTimer };",
+  };
+  for (const code of Object.values(hook)) {
+    assert.deepEqual(await ruleIds(eslint, "src/features/run/hooks/use-timer.ts", code), [], code);
+    assert.deepEqual(await ruleIds(eslint, "src/lib/timer.ts", code), ["structure/hook-location"], code);
+  }
+  assert.deepEqual(await ruleIds(eslint, "src/lib/timer.ts", "export const user = 1; export function useless() {}"), []);
+  assert.deepEqual(await ruleIds(eslint, "src/lib/timer.ts", "function useTimer() { return 1; } export const timer = useTimer;"), []);
+});
+
+test("hook exports: re-exports, default exports and shadcn ui are handled", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure());
+  assert.deepEqual(await ruleIds(eslint, "src/lib/index.ts", 'export { useTimer } from "../hooks/use-timer";'), []);
+  assert.deepEqual(await ruleIds(eslint, "src/lib/index.ts", 'export * from "../hooks/use-timer";'), []);
+  assert.deepEqual(await ruleIds(eslint, "src/lib/timer.ts", "export default function useTimer() { return 1; }"), ["structure/hook-location"]);
+  assert.deepEqual(await ruleIds(eslint, "src/hooks/use-timer.ts", "export default function useTimer() { return 1; }"), []);
+  assert.deepEqual(await ruleIds(eslint, "src/components/ui/form.tsx", "export function useFormField() { return 1; }"), []);
+});
+
+
+test("uiFolder moves the shadcn exemptions in all three rules", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure({ uiFolder: "components/shadcn" }));
+  const two = "export function A() { return <a />; } export function B() { return <b />; }";
+  assert.deepEqual(await ruleIds(eslint, "src/components/shadcn/button.tsx", two), []);
+  assert.deepEqual(await ruleIds(eslint, "src/components/shadcn/form.tsx", "export function useFormField() { return 1; }"), []);
+  assert.deepEqual(await ruleIds(eslint, "src/components/shadcn/inner/value.ts"), ["structure/allowed-folders"]);
+  const hook = "export function useFormField() { return 1; }";
+  // why: with another uiFolder, components/ui is an ordinary nested folder again
+  assert.deepEqual(await ruleIds(eslint, "src/components/ui/button.tsx", two), ["structure/allowed-folders", "react/no-multi-comp"]);
+  assert.deepEqual(await ruleIds(eslint, "src/components/ui/value.ts"), ["structure/allowed-folders"]);
+  assert.deepEqual(await ruleIds(eslint, "src/components/ui/form.tsx", hook), ["structure/allowed-folders", "structure/hook-location"]);
+});

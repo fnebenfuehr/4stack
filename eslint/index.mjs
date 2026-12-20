@@ -1,4 +1,5 @@
 export { featureBoundaries } from "./feature-boundaries.mjs";
+export { reactEffects } from "./react-effects.mjs";
 export { reactStructure } from "./react-structure.mjs";
 
 import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";

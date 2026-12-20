@@ -9,10 +9,11 @@ const allowedFolders = {
         type: "object",
         properties: {
           sourceRoot: { type: "string" },
+          uiFolder: { type: "string" },
           rootFolders: { type: "array", items: { type: "string" } },
           featureFolders: { type: "array", items: { type: "string" } },
         },
-        required: ["sourceRoot", "rootFolders", "featureFolders"],
+        required: ["sourceRoot", "uiFolder", "rootFolders", "featureFolders"],
         additionalProperties: false,
       },
     ],
@@ -22,7 +23,8 @@ const allowedFolders = {
     },
   },
   create(context) {
-    const { sourceRoot, rootFolders, featureFolders } = context.options[0];
+    const { sourceRoot, uiFolder, rootFolders, featureFolders } = context.options[0];
+    const ui = uiFolder.split("/");
     const relative = path.relative(path.resolve(context.cwd, sourceRoot), context.physicalFilename);
     const folders = path.dirname(relative).split(path.sep);
     if (folders[0] === ".") return {};
@@ -30,7 +32,7 @@ const allowedFolders = {
     const inFeature = folders[0] === "features";
     const featureDepth = folders[2] === "features" ? 4 : 2;
     const depth = inFeature ? featureDepth : 0;
-    const [folder, nested, deeper] = folders.slice(depth);
+    const [folder, nested] = folders.slice(depth);
     const allowed = inFeature ? featureFolders : rootFolders;
     if (!allowed.includes(folder)) {
       return {
@@ -45,34 +47,72 @@ const allowedFolders = {
     }
 
     const flat = featureFolders.includes(folder);
-    const sharedUi = !inFeature && folder === "components" && nested === "ui";
-    if (!flat || !nested || (sharedUi && !deeper)) return {};
+    const sharedUi = !inFeature && ui.every((part, index) => folders[index] === part);
+    const inside = folders[ui.length];
+    if (!flat || !nested || (sharedUi && !inside)) return {};
     return {
       Program(node) {
         context.report({
           node,
           messageId: "nested",
-          data: { folder: sharedUi ? deeper : nested, parent: sharedUi ? "components/ui" : folder },
+          data: { folder: sharedUi ? inside : nested, parent: sharedUi ? uiFolder : folder },
         });
       },
     };
   },
 };
 
+const HOOK_NAME = /^use[A-Z]/;
+
+function exportedHookNames(node) {
+  const { declaration, specifiers } = node;
+  // why: a re-export names a hook that lives elsewhere, where it is checked
+  if (node.source) return [];
+  const names = [];
+  if (declaration?.type === "FunctionDeclaration" && declaration.id) names.push(declaration.id);
+  if (declaration?.type === "VariableDeclaration") {
+    for (const { id } of declaration.declarations) if (id.type === "Identifier") names.push(id);
+  }
+  for (const { exported } of specifiers) names.push(exported);
+  return names.filter(({ name }) => HOOK_NAME.test(name ?? ""));
+}
+
 const hookLocation = {
   meta: {
-    schema: [{ type: "string" }],
-    messages: { location: "Move this use-* file under a hooks folder." },
+    schema: [
+      {
+        type: "object",
+        properties: { sourceRoot: { type: "string" }, uiFolder: { type: "string" } },
+        required: ["sourceRoot", "uiFolder"],
+        additionalProperties: false,
+      },
+    ],
+    messages: {
+      location: "Move this use-* file under a hooks folder.",
+      exported: "Move '{{name}}' into a hooks folder. Hooks are exported only from there.",
+    },
   },
   create(context) {
     const filename = context.physicalFilename;
-    if (!/^use-.+\.tsx?$/.test(path.basename(filename))) return {};
-    const root = path.resolve(context.cwd, context.options[0]);
+    const { sourceRoot, uiFolder } = context.options[0];
+    const root = path.resolve(context.cwd, sourceRoot);
     const folders = path.relative(root, path.dirname(filename)).split(path.sep);
-    if (folders.includes("hooks")) return {};
+    // why: shadcn code in the ui folder exports its own hooks (useFormField, useSidebar)
+    const inUi = uiFolder.split("/").every((part, index) => folders[index] === part);
+    if (folders.includes("hooks") || inUi) return {};
     return {
       Program(node) {
-        context.report({ node, messageId: "location" });
+        if (/^use-.+\.tsx?$/.test(path.basename(filename))) context.report({ node, messageId: "location" });
+      },
+      ExportDefaultDeclaration({ declaration }) {
+        if (declaration.type === "FunctionDeclaration" && HOOK_NAME.test(declaration.id?.name ?? "")) {
+          context.report({ node: declaration.id, messageId: "exported", data: { name: declaration.id.name } });
+        }
+      },
+      ExportNamedDeclaration(node) {
+        for (const id of exportedHookNames(node)) {
+          context.report({ node: id, messageId: "exported", data: { name: id.name } });
+        }
       },
     };
   },
@@ -117,6 +157,7 @@ export function reactStructure({
   additionalFolders = [],
   additionalRootFolders = [],
   componentIgnores = [],
+  uiFolder = "components/ui",
 } = {}) {
   const featureFolders = [...sharedFolders, ...additionalFolders];
   const rootFolders = [...featureFolders, "features", "routes", ...additionalRootFolders];
@@ -127,8 +168,8 @@ export function reactStructure({
       files: [`${sourceRoot}/**/*.{js,jsx,ts,tsx}`],
       plugins: { structure },
       rules: {
-        "structure/allowed-folders": ["error", { sourceRoot, rootFolders, featureFolders }],
-        "structure/hook-location": ["error", sourceRoot],
+        "structure/allowed-folders": ["error", { sourceRoot, uiFolder, rootFolders, featureFolders }],
+        "structure/hook-location": ["error", { sourceRoot, uiFolder }],
       },
     },
     {
@@ -137,7 +178,7 @@ export function reactStructure({
     },
     {
       files: jsxFiles,
-      ignores: [`${sourceRoot}/components/ui/**`, `${sourceRoot}/routes/**`, ...componentIgnores],
+      ignores: [`${sourceRoot}/${uiFolder}/**`, `${sourceRoot}/routes/**`, ...componentIgnores],
       rules: { "react/no-multi-comp": "error" },
     },
   ];
