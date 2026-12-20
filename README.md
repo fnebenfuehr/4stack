@@ -91,6 +91,7 @@ export default [
 - `structure/hook-location` places `use-*.ts` and `use-*.tsx` under a hooks folder, and allows an exported `use[A-Z]*` function (declared, `const`, or listed) only in a file under a hooks folder. Re-exports (`export { useX } from "…"`) are not checked, nor is the `uiFolder`. A context hook lives in `hooks/` and imports the context from `lib/` (or the provider's file), so the provider file exports the context and the provider, never the hook.
 - `structure/jsx-arrow-body` requires a named handler for block-bodied arrows in
   JSX attributes. Expression-bodied arrows are allowed.
+- `structure/component-name` requires PascalCase for a module-level function (declared, or a `const` arrow or function expression, exported or not) that returns JSX directly: a JSX element, a fragment, or a conditional or `&&` with one. `react/no-multi-comp` and the React plugins skip lowercase names, so a helper like `tileValue()` returning JSX is otherwise neither a component nor reported. Nested functions and callbacks (`render` props, `.map(...)`) are not checked.
 - `react/no-multi-comp` allows one component per JSX file, with route and
   `uiFolder` exemptions. Add vendor or generated globs with
   `componentIgnores`. Other rules still apply in those paths.

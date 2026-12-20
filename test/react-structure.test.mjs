@@ -162,6 +162,34 @@ test("requires a named handler for block-bodied JSX arrows", async () => {
     "export const button = <button onClick={delegate(() => { save(); close(); })} />;"), []);
 });
 
+test("names module-level functions that return JSX in PascalCase", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure());
+  const file = "src/components/value.tsx";
+  const bad = [
+    "function tileValue() { return <b />; }",
+    "export function tileValue({ a }) { if (a) return <b />; return null; }",
+    "const tileValue = () => <b />;",
+    "export const tileValue = function () { return a ? <b /> : null; };",
+    "export const tileValue = (a) => a && <b />;",
+    "export default function tileValue() { return <></>; }",
+  ];
+  for (const code of bad) {
+    assert.deepEqual(await ruleIds(eslint, file, code), ["structure/component-name"], code);
+  }
+  const fine = [
+    "function TileValue() { return <b />; }",
+    "export const TileValue = () => <b />;",
+    "function label() { return 'x'; }",
+    "export const items = () => [1].map((n) => <b key={n} />);",
+    "function pick() { const render = () => <b />; return render; }",
+    "export function build() { return { render: () => <b /> }; }",
+    "function useThing() { return 1; }",
+  ];
+  for (const code of fine) {
+    assert.deepEqual(await ruleIds(eslint, file, code), [], code);
+  }
+});
+
 test("reports multiple JSX components outside configurable exemptions", async () => {
   const eslint = linter(import.meta.dirname, ...reactStructure({
     componentIgnores: ["src/components/generated/**"],
