@@ -233,8 +233,8 @@ export function reactStructure({
     },
     {
       files: jsxFiles,
-      ignores: [`${sourceRoot}/${uiFolder}/**`, `${sourceRoot}/routes/**`, ...componentIgnores],
-      rules: { "react/no-multi-comp": "error" },
+      ignores: [`${sourceRoot}/${uiFolder}/**`, ...componentIgnores],
+      rules: { "react/no-multi-comp": ["error", { ignoreStateless: false }] },
     },
   ];
 }

@@ -92,8 +92,8 @@ export default [
 - `structure/jsx-arrow-body` requires a named handler for block-bodied arrows in
   JSX attributes. Expression-bodied arrows are allowed.
 - `structure/component-name` requires PascalCase for a module-level function (declared, or a `const` arrow or function expression, exported or not) that returns JSX directly: a JSX element, a fragment, or a conditional or `&&` with one. `react/no-multi-comp` and the React plugins skip lowercase names, so a helper like `tileValue()` returning JSX is otherwise neither a component nor reported. Nested functions and callbacks (`render` props, `.map(...)`) are not checked.
-- `react/no-multi-comp` allows one component per JSX file, with route and
-  `uiFolder` exemptions. Add vendor or generated globs with
+- `react/no-multi-comp` allows one component per JSX file (stateless ones count, route files too), with a
+  `uiFolder` exemption. Add vendor or generated globs with
   `componentIgnores`. Other rules still apply in those paths.
 - Set `sourceRoot` for both configs when the app is inside a monorepo. Use the
   listed rule IDs with ESLint bulk suppressions on adoption.
