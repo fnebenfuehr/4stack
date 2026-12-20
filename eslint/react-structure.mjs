@@ -59,20 +59,40 @@ const allowedFolders = {
   },
 };
 
+const HOOK_NAME = /^use[A-Z]/;
+
+function exportedHookNames(node) {
+  const { declaration, specifiers } = node;
+  const names = [];
+  if (declaration?.type === "FunctionDeclaration" && declaration.id) names.push(declaration.id);
+  if (declaration?.type === "VariableDeclaration") {
+    for (const { id } of declaration.declarations) if (id.type === "Identifier") names.push(id);
+  }
+  for (const { exported } of specifiers) names.push(exported);
+  return names.filter(({ name }) => HOOK_NAME.test(name ?? ""));
+}
+
 const hookLocation = {
   meta: {
     schema: [{ type: "string" }],
-    messages: { location: "Move this use-* file under a hooks folder." },
+    messages: {
+      location: "Move this use-* file under a hooks folder.",
+      exported: "Move '{{name}}' into a hooks folder. Hooks are exported only from there.",
+    },
   },
   create(context) {
     const filename = context.physicalFilename;
-    if (!/^use-.+\.tsx?$/.test(path.basename(filename))) return {};
     const root = path.resolve(context.cwd, context.options[0]);
     const folders = path.relative(root, path.dirname(filename)).split(path.sep);
     if (folders.includes("hooks")) return {};
     return {
       Program(node) {
-        context.report({ node, messageId: "location" });
+        if (/^use-.+\.tsx?$/.test(path.basename(filename))) context.report({ node, messageId: "location" });
+      },
+      ExportNamedDeclaration(node) {
+        for (const id of exportedHookNames(node)) {
+          context.report({ node: id, messageId: "exported", data: { name: id.name } });
+        }
       },
     };
   },

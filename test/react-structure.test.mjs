@@ -175,3 +175,18 @@ test("reports multiple JSX components outside configurable exemptions", async ()
     "structure/allowed-folders",
   ]);
 });
+
+test("exported use* functions live in a hooks folder", async () => {
+  const eslint = linter(import.meta.dirname, ...reactStructure());
+  const hook = {
+    declared: "export function useTimer() { return 1; }",
+    arrow: "export const useTimer = () => 1;",
+    listed: "const useTimer = () => 1; export { useTimer };",
+  };
+  for (const code of Object.values(hook)) {
+    assert.deepEqual(await ruleIds(eslint, "src/features/run/hooks/use-timer.ts", code), [], code);
+    assert.deepEqual(await ruleIds(eslint, "src/lib/timer.ts", code), ["structure/hook-location"], code);
+  }
+  assert.deepEqual(await ruleIds(eslint, "src/lib/timer.ts", "export const user = 1; export function useless() {}"), []);
+  assert.deepEqual(await ruleIds(eslint, "src/lib/timer.ts", "function useTimer() { return 1; } export const timer = useTimer;"), []);
+});

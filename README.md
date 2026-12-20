@@ -88,7 +88,7 @@ export default [
 - Source-root files are allowed. Use `additionalFolders` for explicit
   additional code folders or `additionalRootFolders` for app-specific
   top-level folders.
-- `structure/hook-location` places `use-*.ts` and `use-*.tsx` under a hooks folder.
+- `structure/hook-location` places `use-*.ts` and `use-*.tsx` under a hooks folder, and allows an exported `use[A-Z]*` function (declared, `const`, or listed) only in a file under a hooks folder.
 - `structure/jsx-arrow-body` requires a named handler for block-bodied arrows in
   JSX attributes. Expression-bodied arrows are allowed.
 - `react/no-multi-comp` allows one component per JSX file, with route and
@@ -96,6 +96,19 @@ export default [
   `componentIgnores`. Other rules still apply in those paths.
 - Set `sourceRoot` for both configs when the app is inside a monorepo. Use the
   listed rule IDs with ESLint bulk suppressions on adoption.
+
+#### Effects
+
+`reactEffects()` turns on React's "You Might Not Need an Effect" rules for `.ts` and `.tsx` files in `sourceRoot`: `react-hooks/no-deriving-state-in-effects` (the app registers the `react-hooks` plugin, 7.1 or later, like `react` above) and every rule of `eslint-plugin-react-you-might-not-need-an-effect` (a dependency of this package), all as errors. They steer away from `useEffect` for derived state, event handlers, resets on prop change and the like. Baseline existing hits with `eslint --suppress-rule <rule>` on adoption.
+
+```js
+import reactHooks from "eslint-plugin-react-hooks";
+import preset, { reactEffects } from "4stack/eslint";
+
+export default [...preset, { files: ["src/**/*.{ts,tsx}"], plugins: { "react-hooks": reactHooks } }, reactEffects()];
+```
+
+Adopting this is a breaking change for a project (also Practice, which shares the preset): it needs its own baseline.
 
 #### Absolute imports only
 
