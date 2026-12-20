@@ -86,8 +86,10 @@ export default [
       "unicorn/name-replacements": ["error", { allowList: nameAllowList }],
       "unicorn/no-array-reduce": "off",
       "unicorn/text-encoding-identifier-case": ["error", { withDash: true }],
-      // why: conflicts with Prettier on multi-line JSX ternaries
+      // why: it allows one parenthesized level and Prettier removes the parentheses, so the two fight; core `no-nested-ternary` below has no such exemption
       "unicorn/no-nested-ternary": "off",
+      // why: a nested ternary hides a decision table; name a helper, use early returns or a lookup instead
+      "no-nested-ternary": "error",
       // why: React, the DOM and most backends use null explicitly
       "unicorn/no-null": "off",
       // why: a boolean prefix and await over .then are judged in review, not by lint

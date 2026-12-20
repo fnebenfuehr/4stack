@@ -207,3 +207,10 @@ test("a project adds a short name to the allowed ones without losing the preset'
   assert.deepEqual(await ruleIds(code), ["unicorn/name-replacements"]);
   assert.deepEqual(await ruleIds(code, "sample.ts", withProjectName), []);
 });
+
+test("a ternary inside a ternary is reported, a single one passes", async () => {
+  const nested = 'export const label = (a: boolean, b: boolean) => (a ? "x" : b ? "y" : "z");\n';
+  assert.deepEqual(await ruleIds(nested), ["no-nested-ternary"]);
+  const single = 'export const label = (a: boolean) => (a ? "x" : "y");\n';
+  assert.deepEqual(await ruleIds(single), []);
+});
