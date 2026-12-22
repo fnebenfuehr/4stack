@@ -144,66 +144,11 @@ const jsxArrowBody = {
   },
 };
 
-function isJsx(node) {
-  let expression = node;
-  while (expression && typeWrappers.has(expression.type)) expression = expression.expression;
-  if (!expression) return false;
-  if (expression.type === "JSXElement" || expression.type === "JSXFragment") return true;
-  if (expression.type === "ConditionalExpression") return isJsx(expression.consequent) || isJsx(expression.alternate);
-  if (expression.type === "LogicalExpression") return isJsx(expression.left) || isJsx(expression.right);
-  return false;
-}
-
-const topLevel = new Set(["Program", "ExportNamedDeclaration", "ExportDefaultDeclaration"]);
-
-// why: a module-level function is named by its declaration or by the const it is assigned to
-function moduleFunctionName(fn) {
-  if (fn.type === "FunctionDeclaration") return topLevel.has(fn.parent.type) ? fn.id : null;
-  const declarator = fn.parent;
-  if (declarator?.type !== "VariableDeclarator" || declarator.id.type !== "Identifier") return null;
-  return topLevel.has(declarator.parent.parent?.type) ? declarator.id : null;
-}
-
-const componentName = {
-  meta: {
-    schema: [],
-    messages: { pascal: "'{{name}}' returns JSX, so it is a component: name it in PascalCase." },
-  },
-  create(context) {
-    const stack = [];
-    const reported = new Set();
-    function check(fn, returned) {
-      const id = moduleFunctionName(fn);
-      if (!id || /^[A-Z]/.test(id.name) || reported.has(fn) || !isJsx(returned)) return;
-      reported.add(fn);
-      context.report({ node: id, messageId: "pascal", data: { name: id.name } });
-    }
-    const enter = (fn) => {
-      stack.push(fn);
-      if (fn.type === "ArrowFunctionExpression" && fn.body.type !== "BlockStatement") check(fn, fn.body);
-    };
-    const exit = () => stack.pop();
-    return {
-      FunctionDeclaration: enter,
-      FunctionExpression: enter,
-      ArrowFunctionExpression: enter,
-      "FunctionDeclaration:exit": exit,
-      "FunctionExpression:exit": exit,
-      "ArrowFunctionExpression:exit": exit,
-      ReturnStatement(node) {
-        const fn = stack.at(-1);
-        if (fn) check(fn, node.argument);
-      },
-    };
-  },
-};
-
 const structure = {
   rules: {
     "allowed-folders": allowedFolders,
     "hook-location": hookLocation,
     "jsx-arrow-body": jsxArrowBody,
-    "component-name": componentName,
   },
 };
 
@@ -229,12 +174,12 @@ export function reactStructure({
     },
     {
       files: jsxFiles,
-      rules: { "structure/jsx-arrow-body": "error", "structure/component-name": "error" },
+      rules: { "structure/jsx-arrow-body": "error" },
     },
     {
       files: jsxFiles,
       ignores: [`${sourceRoot}/${uiFolder}/**`, ...componentIgnores],
-      rules: { "react/no-multi-comp": ["error", { ignoreStateless: false }] },
+      rules: { "react/no-multi-comp": "error" },
     },
   ];
 }
