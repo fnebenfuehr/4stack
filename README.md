@@ -91,8 +91,8 @@ export default [
 - `structure/hook-location` places `use-*.ts` and `use-*.tsx` under a hooks folder, and allows an exported `use[A-Z]*` function (declared, `const`, or listed) only in a file under a hooks folder. Re-exports (`export { useX } from "…"`) are not checked, nor is the `uiFolder`. A context hook lives in `hooks/` and imports the context from `lib/` (or the provider's file), so the provider file exports the context and the provider, never the hook.
 - `structure/jsx-arrow-body` requires a named handler for block-bodied arrows in
   JSX attributes. Expression-bodied arrows are allowed.
-- `react/no-multi-comp` allows one component per JSX file, with route and
-  `uiFolder` exemptions. Add vendor or generated globs with
+- `react/no-multi-comp` allows one component per JSX file (route files too), with a
+  `uiFolder` exemption. Add vendor or generated globs with
   `componentIgnores`. Other rules still apply in those paths.
 - Set `sourceRoot` for both configs when the app is inside a monorepo. Use the
   listed rule IDs with ESLint bulk suppressions on adoption.

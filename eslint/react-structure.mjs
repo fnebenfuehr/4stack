@@ -178,7 +178,7 @@ export function reactStructure({
     },
     {
       files: jsxFiles,
-      ignores: [`${sourceRoot}/${uiFolder}/**`, `${sourceRoot}/routes/**`, ...componentIgnores],
+      ignores: [`${sourceRoot}/${uiFolder}/**`, ...componentIgnores],
       rules: { "react/no-multi-comp": "error" },
     },
   ];

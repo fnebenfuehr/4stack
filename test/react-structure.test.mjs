@@ -168,9 +168,8 @@ test("reports multiple JSX components outside configurable exemptions", async ()
   }));
   const code = "export function First() { return <div />; } export function Second() { return <div />; }";
   assert.deepEqual(await ruleIds(eslint, "src/components/multiple.tsx", code), ["react/no-multi-comp"]);
-  for (const file of ["src/routes/home.tsx", "src/components/ui/button.tsx"]) {
-    assert.deepEqual(await ruleIds(eslint, file, code), []);
-  }
+  assert.deepEqual(await ruleIds(eslint, "src/routes/home.tsx", code), ["react/no-multi-comp"]);
+  assert.deepEqual(await ruleIds(eslint, "src/components/ui/button.tsx", code), []);
   assert.deepEqual(await ruleIds(eslint, "src/components/generated/parts.tsx", code), [
     "structure/allowed-folders",
   ]);
